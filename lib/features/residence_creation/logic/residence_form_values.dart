@@ -19,6 +19,20 @@ abstract class ResidenceFormValues {
         CreationFieldType.mediaUpload =>
           field.key == ResidenceFieldKeys.video ? null : <ImageUploadItem>[],
         CreationFieldType.toggle => field.defaultValue as bool? ?? false,
+        CreationFieldType.counter => _clampInt(
+            (field.defaultValue as num?)?.toInt() ?? field.min?.toInt() ?? 0,
+            min: field.min?.toInt(),
+            max: field.max?.toInt(),
+          ),
+        CreationFieldType.number ||
+        CreationFieldType.money =>
+          field.defaultValue is num
+              ? _clampInt(
+                  (field.defaultValue as num).toInt(),
+                  min: field.min?.toInt(),
+                  max: field.max?.toInt(),
+                )
+              : null,
         _ => field.defaultValue,
       };
     }
@@ -112,9 +126,16 @@ abstract class ResidenceFormValues {
     };
   }
 
-  static int _clamp(int value, CounterItem item) {
-    final max = item.max;
-    return value.clamp(item.min, max ?? (value < item.min ? item.min : value));
+  static int _clamp(int value, CounterItem item) =>
+      _clampInt(value, min: item.min, max: item.max);
+
+  /// Borne [value] dans `[min, max]` sans jamais lever d'exception, même si
+  /// l'API renvoie des bornes inversées (`min > max`).
+  static int _clampInt(int value, {int? min, int? max}) {
+    if (min != null && max != null && min > max) return value;
+    if (min != null && value < min) return min;
+    if (max != null && value > max) return max;
+    return value;
   }
 
   static Map<String, int>? _intMap(Object? raw) => raw is Map

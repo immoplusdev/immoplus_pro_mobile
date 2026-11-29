@@ -12,6 +12,7 @@ abstract class FieldValidator {
       case CreationFieldType.textarea:
         return _validateText(field, value as String? ?? '');
       case CreationFieldType.money:
+      case CreationFieldType.number:
       case CreationFieldType.counter:
         return _validateNumber(field, value as num?);
       case CreationFieldType.mediaUpload:

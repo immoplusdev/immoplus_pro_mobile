@@ -45,6 +45,7 @@ class DynamicField extends StatelessWidget {
       case CreationFieldType.text:
       case CreationFieldType.textarea:
       case CreationFieldType.money:
+      case CreationFieldType.number:
         return TextInputField(
           field: field,
           value: value,

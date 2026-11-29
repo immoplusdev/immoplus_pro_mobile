@@ -52,10 +52,7 @@ abstract final class BoostResidenceFormatter {
     return '${ThousandsFormatter.format(price, separator: ' ')} FCFA/nuit';
   }
 
-  static String buildDefaultInvitationMessage(
-    ResidenceModel residence,
-    String shareUrl,
-  ) {
+  static String buildDefaultInvitationMessage(ResidenceModel residence) {
     final name =
         residence.nom.trim().isNotEmpty ? residence.nom.trim() : 'cette résidence';
     final typeLower = residence.typeResidence.trim().toLowerCase();
@@ -95,7 +92,7 @@ abstract final class BoostResidenceFormatter {
         ThousandsFormatter.format(residence.prixReservation, separator: ' ');
     buffer.write(
       ' à $formattedPrice FCFA la nuit. '
-      'Réservez en quelques clics sur Immo Plus : $shareUrl',
+      'Réservez en quelques clics sur Immo Plus.',
     );
 
     return buffer.toString();

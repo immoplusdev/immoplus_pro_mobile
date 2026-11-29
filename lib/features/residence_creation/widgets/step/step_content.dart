@@ -80,6 +80,7 @@ class _BookingStepContent extends StatelessWidget {
   static const Set<String> _advancedKeys = {
     'preparationNights',
     'bookingHorizonDays',
+    'weeklyDiscountMinNights',
     'weeklyDiscountPercent',
   };
   static const String _weekendPriceKey = 'weekendNightlyPrice';

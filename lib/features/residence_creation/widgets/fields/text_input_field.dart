@@ -5,7 +5,7 @@ import 'package:immoplus_pro/features/residence_creation/models/creation_flow.da
 import 'package:immoplus_pro/features/residence_creation/widgets/common/thousands_formatter.dart';
 import 'package:immoplus_pro/features/residence_creation/widgets/fields/field_shell.dart';
 
-/// Champs `text`, `textarea` et `money`.
+/// Champs `text`, `textarea`, `money` et `number`.
 class TextInputField extends StatefulWidget {
   const TextInputField({
     super.key,
@@ -29,6 +29,7 @@ class _TextInputFieldState extends State<TextInputField> {
       TextEditingController(text: _displayText(widget.value));
 
   bool get _isMoney => widget.field.type == CreationFieldType.money;
+  bool get _isNumber => widget.field.type == CreationFieldType.number;
   bool get _isTextarea => widget.field.type == CreationFieldType.textarea;
 
   String _displayText(Object? value) {
@@ -59,8 +60,17 @@ class _TextInputFieldState extends State<TextInputField> {
   }
 
   void _onChanged(String text) => widget.onChanged(
-        _isMoney ? int.tryParse(ThousandsFormatter.digitsOf(text)) : text,
+        _isMoney
+            ? int.tryParse(ThousandsFormatter.digitsOf(text))
+            : (_isNumber ? int.tryParse(text) : text),
       );
+
+  Widget? _buildSuffix(CreationField field) {
+    if (_isMoney) return _CurrencySuffix(field.currency);
+    final suffix = field.suffix;
+    if (suffix != null && suffix.isNotEmpty) return _TextSuffix(suffix);
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,23 +86,37 @@ class _TextInputFieldState extends State<TextInputField> {
       child: TextField(
         controller: _controller,
         onChanged: _onChanged,
-        maxLength: _isMoney ? null : field.maxLength,
+        maxLength: (_isMoney || _isNumber) ? null : field.maxLength,
         minLines: _isTextarea ? 5 : 1,
         maxLines: _isTextarea ? 10 : 1,
         style: AppTypography.bodyMedium,
-        keyboardType: _isMoney
+        keyboardType: (_isMoney || _isNumber)
             ? TextInputType.number
             : (_isTextarea ? TextInputType.multiline : TextInputType.text),
         textCapitalization: TextCapitalization.sentences,
         inputFormatters: _isMoney
             ? [FilteringTextInputFormatter.digitsOnly, ThousandsFormatter()]
-            : null,
+            : (_isNumber ? [FilteringTextInputFormatter.digitsOnly] : null),
         decoration: creationInputDecoration(
           hint: field.placeholder ?? (_isTextarea ? 'Description ici' : null),
-          suffix: _isMoney ? _CurrencySuffix(field.currency) : null,
+          suffix: _buildSuffix(field),
           hasError: widget.errorText != null,
         ),
       ),
+    );
+  }
+}
+
+class _TextSuffix extends StatelessWidget {
+  const _TextSuffix(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: AppTypography.bodyMediumMedium.copyWith(color: AppColors.gray950),
     );
   }
 }
