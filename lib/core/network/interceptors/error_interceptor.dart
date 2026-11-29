@@ -22,6 +22,7 @@ const _silentRequestPaths = {
   '/reverse-searches/data/invitations/owner',
   '/me/push-installations',
   '/me/app-sessions',
+  '/me/pro-dashboard-badges',
 };
 
 class ErrorInterceptor extends Interceptor {

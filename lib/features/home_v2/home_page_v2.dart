@@ -65,6 +65,8 @@ import 'package:immoplus_pro/data/models/reservations/reservation_model.dart';
 import 'package:immoplus_pro/data/repositories/logment_repository.dart';
 import 'package:immoplus_pro/utils/easy_loading_handler.dart';
 import 'package:immoplus_pro/features/boost/pages/boost_residences_page.dart';
+import 'package:immoplus_pro/data/models/dashboard/pro_dashboard_badge_model.dart';
+import 'package:immoplus_pro/data/repositories/pro_dashboard_badges_repository.dart';
 
 class HomePageV2 extends StatefulWidget {
   final String? paiementId;
@@ -110,6 +112,9 @@ class _HomePageV2State extends State<HomePageV2>
   CertificationModel? _certificationData;
   Timer? _certifBadgeTimer;
   bool _showScorePercentInBadge = false;
+  final ProDashboardBadgesRepository _dashboardBadgesRepository =
+      ProDashboardBadgesRepository();
+  Map<ProDashboardServiceKey, ProDashboardBadgeModel> _dashboardBadges = {};
 
   @override
   void initState() {
@@ -138,6 +143,7 @@ class _HomePageV2State extends State<HomePageV2>
     _checkNotifActif();
     _loadCertificationBadge();
     _loadDemandesBadge();
+    _loadDashboardBadges();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.paiementId != null) {
@@ -273,6 +279,50 @@ class _HomePageV2State extends State<HomePageV2>
       });
     } catch (_) {
       // Silencieux : le badge reste à 0 en cas d'échec
+    }
+  }
+
+  /// Charge les badges (`NEW` / `UPDATE`) des services du tableau de bord pro.
+  Future<void> _loadDashboardBadges() async {
+    try {
+      final badges = await _dashboardBadgesRepository.getBadges();
+      if (!mounted) return;
+      setState(() => _dashboardBadges = badges);
+    } catch (_) {
+      // Silencieux : aucun badge affiché en cas d'échec réseau.
+    }
+  }
+
+  ProDashboardServiceKey _serviceKeyForAction(DashboardAction action) =>
+      switch (action) {
+        DashboardAction.estates => ProDashboardServiceKey.realEstate,
+        DashboardAction.residences => ProDashboardServiceKey.residences,
+        DashboardAction.transactions => ProDashboardServiceKey.transactions,
+        DashboardAction.scanner => ProDashboardServiceKey.scanner,
+        DashboardAction.statistics => ProDashboardServiceKey.statistics,
+        DashboardAction.support => ProDashboardServiceKey.support,
+        DashboardAction.boost => ProDashboardServiceKey.boost,
+      };
+
+  Future<void> _markDashboardBadgeSeen(
+      ProDashboardBadgeModel badgeModel) async {
+    setState(() {
+      _dashboardBadges = {
+        ..._dashboardBadges,
+        badgeModel.serviceKey: badgeModel.cleared(),
+      };
+    });
+
+    try {
+      final response = await _dashboardBadgesRepository.markBadgeSeen(
+        serviceKey: badgeModel.serviceKey,
+        version: badgeModel.version,
+      );
+      if (!response.acknowledged) {
+        await _loadDashboardBadges();
+      }
+    } catch (_) {
+      // Silencieux : la prochaine synchronisation mettra à jour l'état.
     }
   }
 
@@ -1063,21 +1113,80 @@ class _HomePageV2State extends State<HomePageV2>
       required Widget iconWidget,
       required String label,
       required VoidCallback onTap}) {
+    final serviceKey = _serviceKeyForAction(action);
+    final badgeModel = _dashboardBadges[serviceKey];
+
     return GestureDetector(
       onTap: () {
         _analytics.logDashboardActionTapped(action: action);
+        if (badgeModel != null && badgeModel.hasBadge) {
+          unawaited(_markDashboardBadgeSeen(badgeModel));
+        }
         onTap();
       },
       child: Column(
         children: [
-          Container(
-            width: _Constants.actionCircleSize,
-            height: _Constants.actionCircleSize,
-            decoration: BoxDecoration(
-              color: _Constants.primaryAccent.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Center(child: iconWidget),
+          Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: _Constants.actionCircleSize,
+                height: _Constants.actionCircleSize,
+                decoration: BoxDecoration(
+                  color: _Constants.primaryAccent.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(child: iconWidget),
+              ),
+              Positioned(
+                top: -6,
+                right: -12,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  transitionBuilder: (child, animation) => ScaleTransition(
+                    scale: CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutBack,
+                    ),
+                    child: FadeTransition(opacity: animation, child: child),
+                  ),
+                  child: badgeModel != null && badgeModel.hasBadge
+                      ? Container(
+                          key: ValueKey(
+                            '${badgeModel.serviceKey.value}_${badgeModel.version}_${badgeModel.badge!.value}',
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeModel.resolvedBackgroundColor,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: Colors.white, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 4,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            badgeModel.badge!.value,
+                            style: TextStyle(
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w800,
+                              color: badgeModel.resolvedTextColor,
+                              letterSpacing: 0.3,
+                              height: 1.1,
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(key: ValueKey('no_badge')),
+                ),
+              ),
+            ],
           ),
           const Gap(_Constants.gapSmall),
           SizedBox(
