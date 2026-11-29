@@ -21,6 +21,7 @@ const _silentRequestPaths = {
   '/reservations/action/valider-presence',
   '/reverse-searches/data/invitations/owner',
   '/me/push-installations',
+  '/me/app-sessions',
 };
 
 class ErrorInterceptor extends Interceptor {

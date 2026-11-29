@@ -7,6 +7,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:immoplus_pro/app_router.dart';
 import 'package:immoplus_pro/configs/theme_config.dart';
 import 'package:immoplus_pro/constantes/list_bloc.dart';
+import 'package:immoplus_pro/services/app_usage_tracker_service.dart';
 import 'package:immoplus_pro/supported_locales.dart';
 import 'package:toastification/toastification.dart';
 
@@ -22,9 +23,14 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   @override
   void initState() {
-    // TODO: implement initState
-
     super.initState();
+    AppUsageTrackerService.instance.init();
+  }
+
+  @override
+  void dispose() {
+    AppUsageTrackerService.instance.dispose();
+    super.dispose();
   }
 
   chekUser() async {}
