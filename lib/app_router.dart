@@ -17,6 +17,8 @@ import 'package:immoplus_pro/data/models/bienimmobilier/bien_immobilier_model.da
 import 'package:immoplus_pro/features/main_navigation_v2/main_navigation_v2.dart';
 import 'package:immoplus_pro/features/calendar/calendar_page_v2.dart';
 import 'package:immoplus_pro/features/home_v2/home_page_v2.dart';
+import 'package:immoplus_pro/features/home_v2/pages/pro_status_page.dart';
+import 'package:immoplus_pro/data/models/reliability/reliability_warning.dart';
 import 'package:immoplus_pro/features/creations_v2/creations_page_v2.dart';
 import 'package:immoplus_pro/features/owner_stats/presentation/pages/owner_stats_page.dart';
 import 'package:immoplus_pro/features/account_v2/account_page_v2.dart';
@@ -606,6 +608,15 @@ class AppRouter {
 
       // ── Certification ──
       GoRoute(
+        path: ProStatusPage.routePath,
+        name: ProStatusPage.name,
+        builder: (context, state) => ProStatusPage(
+          initialWarnings: state.extra is List<ReliabilityWarning>
+              ? state.extra as List<ReliabilityWarning>
+              : const [],
+        ),
+      ),
+      GoRoute(
         path: CertificationPage.routePath,
         name: CertificationPage.name,
         builder: (context, state) => BlocProvider(
@@ -614,8 +625,7 @@ class AppRouter {
         ),
       ),
 
-      // ── Statistiques (poussé depuis le header du Tableau de bord,
-      // n'est plus un onglet de la bottom nav) ──
+      // La route directe reste disponible pour les liens existants.
       GoRoute(
         path: OwnerStatsPage.routePath(),
         name: OwnerStatsPage.name,

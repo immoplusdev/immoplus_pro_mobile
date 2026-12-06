@@ -152,7 +152,7 @@ class OptionCardsField extends StatelessWidget {
                           transitionBuilder: (child, animation) =>
                               SizeTransition(
                             sizeFactor: animation,
-                            alignment: Alignment.topCenter,
+                            axisAlignment: -1.0,
                             child: FadeTransition(
                               opacity: animation,
                               child: SlideTransition(

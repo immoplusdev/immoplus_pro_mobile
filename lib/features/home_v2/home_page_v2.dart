@@ -8,7 +8,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:immoplus_pro/features/owner_stats/presentation/pages/owner_stats_page.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:immoplus_pro/constantes/app_colors.dart';
 import 'package:immoplus_pro/core/injection.dart';
@@ -67,6 +66,12 @@ import 'package:immoplus_pro/utils/easy_loading_handler.dart';
 import 'package:immoplus_pro/features/boost/pages/boost_residences_page.dart';
 import 'package:immoplus_pro/data/models/dashboard/pro_dashboard_badge_model.dart';
 import 'package:immoplus_pro/data/repositories/pro_dashboard_badges_repository.dart';
+import 'package:immoplus_pro/features/residence_detail/residence_details_page_v2.dart';
+import 'package:immoplus_pro/data/models/reliability/reliability_warning.dart';
+import 'package:immoplus_pro/data/repositories/pro_reliability_repository.dart';
+import 'package:immoplus_pro/features/home_v2/widgets/reliability_warnings_sheet.dart';
+import 'package:immoplus_pro/features/home_v2/pages/pro_status_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomePageV2 extends StatefulWidget {
   final String? paiementId;
@@ -79,7 +84,7 @@ class HomePageV2 extends StatefulWidget {
 }
 
 class _HomePageV2State extends State<HomePageV2>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final PageController _pageController = PageController();
   final _remoteConfig = getIt<RemoteConfigService>();
   final _analytics = getIt<AnalyticsService>();
@@ -114,11 +119,17 @@ class _HomePageV2State extends State<HomePageV2>
   bool _showScorePercentInBadge = false;
   final ProDashboardBadgesRepository _dashboardBadgesRepository =
       ProDashboardBadgesRepository();
+  final ProReliabilityRepository _proReliability = ProReliabilityRepository();
+  List<ReliabilityWarning> _reliabilityWarnings = const [];
+  bool _reliabilitySheetOpen = false;
+  bool _checkingReliabilityWarnings = false;
+  bool _homeSheetsRunning = false;
   Map<ProDashboardServiceKey, ProDashboardBadgeModel> _dashboardBadges = {};
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     currentUser = SessionManager().currentUser;
     _bannersCubit = context.read<BannersCubit>();
     _tabController = TabController(length: _tabs.length, vsync: this);
@@ -137,6 +148,10 @@ class _HomePageV2State extends State<HomePageV2>
     context.read<WalletCubit>().onGetWallet();
     final notificationService = getIt<NotificationService>();
     notificationService.setupNotificationListener();
+    notificationService.reliabilityNotifications
+        .addListener(_onReliabilityPush);
+    notificationService.residenceRejectionNotifications
+        .addListener(_onResidenceRejectionPush);
 
     _bannersCubit.fetchBanners(source: AccountSource.proApp.value);
     _bannersCubit.startPolling(source: AccountSource.proApp.value);
@@ -144,6 +159,7 @@ class _HomePageV2State extends State<HomePageV2>
     _loadCertificationBadge();
     _loadDemandesBadge();
     _loadDashboardBadges();
+    _refreshReliabilityWarnings();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.paiementId != null) {
@@ -154,37 +170,140 @@ class _HomePageV2State extends State<HomePageV2>
     });
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _onReliabilityPush();
+      _loadDashboardBadges();
+    }
+  }
+
+  void _onReliabilityPush() {
+    if (_homeSheetsRunning ||
+        _reliabilitySheetOpen ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      _refreshReliabilityWarnings();
+    } else {
+      _checkReliabilityWarnings();
+    }
+  }
+
+  void _onResidenceRejectionPush() {
+    unawaited(_loadDashboardBadges());
+  }
+
+  Future<void> _refreshReliabilityWarnings() async {
+    try {
+      final warnings = await _proReliability.currentWarnings();
+      if (mounted) setState(() => _reliabilityWarnings = warnings);
+    } catch (_) {
+      // Une erreur réseau ne doit pas bloquer l'accueil.
+    }
+  }
+
+  Future<void> _checkReliabilityWarnings() async {
+    if (_reliabilitySheetOpen || _checkingReliabilityWarnings) return;
+    _checkingReliabilityWarnings = true;
+    try {
+      final warnings = await _proReliability.currentWarnings();
+      if (!mounted) return;
+      setState(() => _reliabilityWarnings = warnings);
+      final userId = SessionManager().currentUser?.userId;
+      if (userId == null) return;
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'pro_reliability_warnings_seen_$userId';
+      final currentKeys = warnings.map((w) => w.key).toList();
+      final previousKeys = prefs.getStringList(key);
+      if (previousKeys == null) {
+        // Les mesures automatiques anciennes restent dans l'encart. Un
+        // avertissement manuel demandé par l'admin s'ouvre dès le premier accès.
+        final manual =
+            warnings.where((w) => w.key.startsWith('manual:')).toList();
+        if (manual.isNotEmpty) await _showReliabilityWarnings(manual);
+        await prefs.setStringList(key, currentKeys);
+        return;
+      }
+      final newKeys =
+          currentKeys.where((k) => !previousKeys.contains(k)).toSet();
+      if (newKeys.isEmpty || !mounted) {
+        await prefs.setStringList(key, currentKeys);
+        return;
+      }
+      await _showReliabilityWarnings(
+          warnings.where((w) => newKeys.contains(w.key)).toList());
+      await prefs.setStringList(key, currentKeys);
+    } catch (_) {
+      // Les autres sheets de l'accueil restent disponibles.
+    } finally {
+      _checkingReliabilityWarnings = false;
+    }
+  }
+
+  Future<void> _showReliabilityWarnings(
+      List<ReliabilityWarning> warnings) async {
+    if (!mounted || warnings.isEmpty || _reliabilitySheetOpen) return;
+    _reliabilitySheetOpen = true;
+    try {
+      final residenceId = await showModalBottomSheet<String>(
+        context: context,
+        useRootNavigator: true,
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withValues(alpha: 0.6),
+        isScrollControlled: true,
+        builder: (sheetCtx) => ReliabilityWarningsSheet(
+          warnings: warnings,
+          onClose: () => Navigator.of(sheetCtx).pop(),
+          onViewResidence: (id) => Navigator.of(sheetCtx).pop(id),
+        ),
+      );
+      if (mounted && residenceId != null) {
+        await context.pushNamed(ResidenceDetailsPageV2.name,
+            pathParameters: {'id': residenceId});
+      }
+    } finally {
+      _reliabilitySheetOpen = false;
+    }
+  }
+
+  Future<void> _openProStatus() async {
+    await context.pushNamed(ProStatusPage.name, extra: _reliabilityWarnings);
+    if (mounted) await _refreshReliabilityWarnings();
+  }
+
   void _checkNotifActif() {
     Future.delayed(const Duration(seconds: 3), () async {
       if (!mounted) return;
-      final shouldShow = await NotificationActifService.shouldShow();
-      if (mounted && shouldShow) {
-        await showModalBottomSheet(
-          context: context,
-          useRootNavigator: true,
-          backgroundColor: Colors.transparent,
-          barrierColor: Colors.black.withValues(alpha: 0.6),
-          isScrollControlled: true,
-          isDismissible: false,
-          enableDrag: false,
-          builder: (sheetCtx) => NotificationActifSheet(
-            onAccept: () async {
-              Navigator.of(sheetCtx).pop();
-              await NotificationActifService.setStatus(
-                  NotificationActifService.accepted);
-              await _requestNotificationPermission();
-            },
-            onMaybeLater: () async {
-              Navigator.of(sheetCtx).pop();
-              await NotificationActifService.setStatus(
-                  NotificationActifService.maybeLater);
-            },
-          ),
-        );
+      _homeSheetsRunning = true;
+      try {
+        final shouldShow = await NotificationActifService.shouldShow();
+        if (mounted && shouldShow) {
+          await showModalBottomSheet(
+            context: context,
+            useRootNavigator: true,
+            backgroundColor: Colors.transparent,
+            barrierColor: Colors.black.withValues(alpha: 0.6),
+            isScrollControlled: true,
+            isDismissible: false,
+            enableDrag: false,
+            builder: (sheetCtx) => NotificationActifSheet(
+              onAccept: () async {
+                Navigator.of(sheetCtx).pop();
+                await NotificationActifService.setStatus(
+                    NotificationActifService.accepted);
+                await _requestNotificationPermission();
+              },
+              onMaybeLater: () async {
+                Navigator.of(sheetCtx).pop();
+                await NotificationActifService.setStatus(
+                    NotificationActifService.maybeLater);
+              },
+            ),
+          );
+        }
+        await _checkQrScanAnnouncement();
+      } finally {
+        _homeSheetsRunning = false;
       }
-      // Enchaîné après le sheet notifications (accepté/fermé) pour ne
-      // jamais superposer deux bottom sheets.
-      await _checkQrScanAnnouncement();
     });
   }
 
@@ -210,6 +329,7 @@ class _HomePageV2State extends State<HomePageV2>
     }
     // Enchaîné après les sheets (vu ou non) pour ne jamais superposer un
     // tooltip showcase par-dessus un bottom sheet encore visible.
+    await _checkReliabilityWarnings();
     await _checkCertificationAnnouncement();
   }
 
@@ -293,13 +413,14 @@ class _HomePageV2State extends State<HomePageV2>
     }
   }
 
-  ProDashboardServiceKey _serviceKeyForAction(DashboardAction action) =>
+  ProDashboardServiceKey? _serviceKeyForAction(DashboardAction action) =>
       switch (action) {
         DashboardAction.estates => ProDashboardServiceKey.realEstate,
         DashboardAction.residences => ProDashboardServiceKey.residences,
         DashboardAction.transactions => ProDashboardServiceKey.transactions,
         DashboardAction.scanner => ProDashboardServiceKey.scanner,
         DashboardAction.statistics => ProDashboardServiceKey.statistics,
+        DashboardAction.proStatus => null,
         DashboardAction.support => ProDashboardServiceKey.support,
         DashboardAction.boost => ProDashboardServiceKey.boost,
       };
@@ -559,6 +680,13 @@ class _HomePageV2State extends State<HomePageV2>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    getIt<NotificationService>()
+        .reliabilityNotifications
+        .removeListener(_onReliabilityPush);
+    getIt<NotificationService>()
+        .residenceRejectionNotifications
+        .removeListener(_onResidenceRejectionPush);
     _bannersCubit.stopPolling();
     _tabController.dispose();
     _pageController.dispose();
@@ -812,8 +940,13 @@ class _HomePageV2State extends State<HomePageV2>
                                     ),
                                     action: DashboardAction.residences,
                                     label: "Résidences",
-                                    onTap: () => context
-                                        .pushNamed(ResidencesPageV2.name),
+                                    onTap: () async {
+                                      await context
+                                          .pushNamed(ResidencesPageV2.name);
+                                      if (mounted) {
+                                        await _loadDashboardBadges();
+                                      }
+                                    },
                                   ),
                                 ),
                                 SizedBox(
@@ -850,45 +983,17 @@ class _HomePageV2State extends State<HomePageV2>
                                   child: _buildDashboardAction(
                                     iconWidget: const Center(
                                       child: Icon(
-                                        Iconsax.chart,
-                                        size: 28,
+                                        Iconsax.verify,
+                                        size: 30,
                                         color: _Constants.primaryAccent,
                                       ),
                                     ),
-                                    action: DashboardAction.statistics,
-                                    label: "Statistiques",
-                                    onTap: () => context
-                                        .push(OwnerStatsPage.routePath()),
+                                    action: DashboardAction.proStatus,
+                                    label: 'Statut pro',
+                                    warningCount: _reliabilityWarnings.length,
+                                    onTap: _openProStatus,
                                   ),
                                 ),
-                                // Certification retirée du tableau de bord :
-                                // désormais accessible depuis la page Compte.
-                                // SizedBox(
-                                //   width: itemWidth,
-                                //   child: Showcase(
-                                //     key: _certificationTutorialKey,
-                                //     description:
-                                //         "📊 Consultez votre certification et votre niveau de confiance auprès des locataires.",
-                                //     tooltipBackgroundColor: Colors.white,
-                                //     textColor: Colors.black87,
-                                //     descTextStyle: const TextStyle(
-                                //       color: Colors.black87,
-                                //       fontWeight: FontWeight.w600,
-                                //     ),
-                                //     targetBorderRadius:
-                                //         BorderRadius.circular(8),
-                                //     child: _buildDashboardAction(
-                                //       iconWidget: Center(
-                                //         child: SvgPicture.asset(
-                                //           "assets/svgs/verify.svg",
-                                //           width: 30,
-                                //         ),
-                                //       ),
-                                //       label: "Certification",
-                                //       onTap: _goToCertification,
-                                //     ),
-                                //   ),
-                                // ),
                                 SizedBox(
                                   width: itemWidth,
                                   child: _buildDashboardAction(
@@ -1112,14 +1217,17 @@ class _HomePageV2State extends State<HomePageV2>
       {required DashboardAction action,
       required Widget iconWidget,
       required String label,
+      int warningCount = 0,
       required VoidCallback onTap}) {
     final serviceKey = _serviceKeyForAction(action);
-    final badgeModel = _dashboardBadges[serviceKey];
+    final badgeModel = serviceKey == null ? null : _dashboardBadges[serviceKey];
 
     return GestureDetector(
       onTap: () {
         _analytics.logDashboardActionTapped(action: action);
-        if (badgeModel != null && badgeModel.hasBadge) {
+        if (badgeModel != null &&
+            badgeModel.hasBadge &&
+            badgeModel.badge != ProDashboardBadgeType.rejected) {
           unawaited(_markDashboardBadgeSeen(badgeModel));
         }
         onTap();
@@ -1140,8 +1248,8 @@ class _HomePageV2State extends State<HomePageV2>
                 child: Center(child: iconWidget),
               ),
               Positioned(
-                top: -6,
-                right: -12,
+                top: -4,
+                right: -8,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 220),
                   transitionBuilder: (child, animation) => ScaleTransition(
@@ -1151,39 +1259,62 @@ class _HomePageV2State extends State<HomePageV2>
                     ),
                     child: FadeTransition(opacity: animation, child: child),
                   ),
-                  child: badgeModel != null && badgeModel.hasBadge
+                  child: warningCount > 0
                       ? Container(
-                          key: ValueKey(
-                            '${badgeModel.serviceKey.value}_${badgeModel.version}_${badgeModel.badge!.value}',
-                          ),
+                          key: ValueKey('pro_warnings_$warningCount'),
+                          constraints:
+                              const BoxConstraints(minWidth: 18, minHeight: 18),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
+                              horizontal: 4, vertical: 1),
                           decoration: BoxDecoration(
-                            color: badgeModel.resolvedBackgroundColor,
-                            borderRadius: BorderRadius.circular(999),
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: Colors.white, width: 1.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.12),
-                                blurRadius: 4,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
                           ),
                           child: Text(
-                            badgeModel.badge!.value,
-                            style: TextStyle(
-                              fontSize: 8.5,
+                            warningCount > 99 ? '99+' : '$warningCount',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 10,
                               fontWeight: FontWeight.w800,
-                              color: badgeModel.resolvedTextColor,
-                              letterSpacing: 0.3,
-                              height: 1.1,
+                              color: Colors.white,
                             ),
                           ),
                         )
-                      : const SizedBox.shrink(key: ValueKey('no_badge')),
+                      : badgeModel != null && badgeModel.hasBadge
+                          ? Container(
+                              key: ValueKey(
+                                '${badgeModel.serviceKey.value}_${badgeModel.version}_${badgeModel.badge!.value}',
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: badgeModel.resolvedBackgroundColor,
+                                borderRadius: BorderRadius.circular(999),
+                                border:
+                                    Border.all(color: Colors.white, width: 1.5),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.12),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                badgeModel.badge!.label,
+                                style: TextStyle(
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: badgeModel.resolvedTextColor,
+                                  letterSpacing: 0.3,
+                                  height: 1.1,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(key: ValueKey('no_badge')),
                 ),
               ),
             ],

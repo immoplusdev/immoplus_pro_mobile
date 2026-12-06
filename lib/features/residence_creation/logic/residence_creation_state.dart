@@ -1,5 +1,6 @@
 import 'package:immoplus_pro/features/residence_creation/models/creation_flow.dart';
 import 'package:immoplus_pro/features/residence_creation/models/creation_values.dart';
+import 'package:immoplus_pro/data/models/residence/residence_rejection_notice.dart';
 
 enum FlowLoadStatus { loading, ready, failed }
 
@@ -10,6 +11,8 @@ class ResidenceCreationState {
     this.stepIndex = 0,
     this.values = const {},
     this.fieldErrors = const {},
+    this.rejectionHints = const {},
+    this.rejectionNotice,
     this.generalErrors = const [],
     this.isSubmitting = false,
     this.created,
@@ -25,6 +28,10 @@ class ResidenceCreationState {
 
   /// Message d'erreur par clé de champ (validation locale ou serveur).
   final Map<String, String> fieldErrors;
+
+  /// Motifs du dernier rejet rattachés aux champs, affichés en édition.
+  final Map<String, String> rejectionHints;
+  final ResidenceRejectionNotice? rejectionNotice;
 
   /// Erreurs du serveur qu'on n'a pas pu rattacher à un champ.
   final List<String> generalErrors;
@@ -43,6 +50,8 @@ class ResidenceCreationState {
     int? stepIndex,
     Map<String, dynamic>? values,
     Map<String, String>? fieldErrors,
+    Map<String, String>? rejectionHints,
+    ResidenceRejectionNotice? rejectionNotice,
     List<String>? generalErrors,
     bool? isSubmitting,
     CreatedResidence? created,
@@ -54,6 +63,8 @@ class ResidenceCreationState {
         stepIndex: stepIndex ?? this.stepIndex,
         values: values ?? this.values,
         fieldErrors: fieldErrors ?? this.fieldErrors,
+        rejectionHints: rejectionHints ?? this.rejectionHints,
+        rejectionNotice: rejectionNotice ?? this.rejectionNotice,
         generalErrors: generalErrors ?? this.generalErrors,
         isSubmitting: isSubmitting ?? this.isSubmitting,
         created: created ?? this.created,

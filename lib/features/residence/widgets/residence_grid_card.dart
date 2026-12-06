@@ -19,6 +19,7 @@ class ResidenceGridCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDisponible = residence.residenceDisponible;
+    final bool isRejected = residence.statusValidation == 'rejete';
     final String imageUrl = residence.images.isNotEmpty
         ? Utils.getImagePath(id: residence.images.first)
         : '';
@@ -84,15 +85,25 @@ class ResidenceGridCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: isDisponible
-                        ? Colors.white.withOpacity(0.9)
-                        : Colors.orange.withOpacity(0.9),
+                    color: isRejected
+                        ? const Color(0xFFB42318)
+                        : isDisponible
+                            ? Colors.white.withOpacity(0.9)
+                            : Colors.orange.withOpacity(0.9),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    isDisponible ? "Disponible" : "Occupé",
+                    isRejected
+                        ? "Rejetée"
+                        : isDisponible
+                            ? "Disponible"
+                            : "Occupé",
                     style: TextStyle(
-                      color: isDisponible ? AppColors.primary : Colors.white,
+                      color: isRejected
+                          ? Colors.white
+                          : isDisponible
+                              ? AppColors.primary
+                              : Colors.white,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),

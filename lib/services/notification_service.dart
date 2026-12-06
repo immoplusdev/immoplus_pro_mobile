@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 import 'package:immoplus_pro/app_router.dart';
 import 'package:immoplus_pro/core/enum/push_notification_type.dart';
@@ -31,6 +32,9 @@ class NotificationService {
   bool _isSubscribing = false;
   String? _lastRegisteredToken;
   String? _lastRegisteredUserId;
+  final ValueNotifier<int> reliabilityNotifications = ValueNotifier<int>(0);
+  final ValueNotifier<int> residenceRejectionNotifications =
+      ValueNotifier<int>(0);
 
   NotificationService(
     this.pushProvider,
@@ -75,6 +79,13 @@ class NotificationService {
       );
 
       final type = PushNotificationType.fromString(typeString);
+      if (type == PushNotificationType.proReliability) {
+        reliabilityNotifications.value++;
+      }
+      if (type == PushNotificationType.residence &&
+          message.data['event']?.toString() == 'rejected') {
+        residenceRejectionNotifications.value++;
+      }
       if (type == PushNotificationType.newReservationWaiting) {
         log('🔔 New pending reservation received → refresh banner',
             name: 'NOTIFICATION_SERVICE');
@@ -119,6 +130,7 @@ class NotificationService {
     final typeString = data['type']?.toString();
     getIt<CrashlyticsService>().log('Notification tapped: type=$typeString');
     final id = data['id']?.toString() ??
+        data['residenceId']?.toString() ??
         data['alertId']?.toString() ??
         data['reservationId']?.toString() ??
         data['conversationId']?.toString() ??
@@ -134,7 +146,11 @@ class NotificationService {
 
     if (type != null) {
       final code = data['code']?.toString();
-      final route = type.getRoute(id, code: code);
+      final route = type.getRoute(
+        id,
+        code: code,
+        event: data['event']?.toString(),
+      );
 
       if (route != null) {
         log('🔔 Navigation: ${AppRouter.router.currentLocation} → $route',

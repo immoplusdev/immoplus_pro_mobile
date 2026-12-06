@@ -33,11 +33,18 @@ enum ProDashboardBadgeType {
     'UPDATE',
     defaultBackgroundColor: Color(0xFFB45309),
     defaultTextColor: Color(0xFFFFFFFF),
+  ),
+  rejected(
+    'REJETE',
+    defaultBackgroundColor: Color(0xFFB42318),
+    defaultTextColor: Color(0xFFFFFFFF),
   );
 
   final String value;
   final Color defaultBackgroundColor;
   final Color defaultTextColor;
+
+  String get label => this == ProDashboardBadgeType.rejected ? 'REJETÉ' : value;
 
   const ProDashboardBadgeType(
     this.value, {
@@ -79,9 +86,7 @@ class ProDashboardBadgeModel {
       const Color(0xFF1D4ED8);
 
   Color get resolvedTextColor =>
-      _parseHexColor(badgeTextColor) ??
-      badge?.defaultTextColor ??
-      Colors.white;
+      _parseHexColor(badgeTextColor) ?? badge?.defaultTextColor ?? Colors.white;
 
   ProDashboardBadgeModel cleared() => ProDashboardBadgeModel(
         serviceKey: serviceKey,

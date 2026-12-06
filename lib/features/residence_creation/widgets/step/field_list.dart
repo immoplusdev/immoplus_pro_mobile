@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:immoplus_pro/app/design_system/design_system.dart';
 import 'package:immoplus_pro/features/residence_creation/logic/residence_creation_cubit.dart';
 import 'package:immoplus_pro/features/residence_creation/logic/residence_creation_state.dart';
 import 'package:immoplus_pro/features/residence_creation/models/creation_flow.dart';
@@ -43,6 +44,26 @@ List<Widget> buildFieldWidgets({
       state: state,
       tips: tips,
     ));
+    final rejectionHint = state.rejectionHints[field.key];
+    if (rejectionHint != null) {
+      widgets.add(Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.warning_amber_rounded,
+                size: 18, color: AppColors.red600),
+            AppSpacing.gap8,
+            Expanded(
+              child: Text(
+                'À corriger : $rejectionHint',
+                style: AppTypography.caption.copyWith(color: AppColors.red600),
+              ),
+            ),
+          ],
+        ),
+      ));
+    }
     i++;
   }
   return widgets;
