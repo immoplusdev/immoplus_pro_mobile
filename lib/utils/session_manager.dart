@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:immoplus_pro/features/authentification/authentification_page.dar
 import 'package:immoplus_pro/features/onboarding/data/onboarding_entity.dart';
 import 'package:immoplus_pro/main.dart';
 import 'package:immoplus_pro/services/analytics_service.dart';
+import 'package:immoplus_pro/services/app_usage_tracker_service.dart';
 import 'package:immoplus_pro/services/crashlytics_service.dart';
 import 'package:immoplus_pro/services/messaging_socket_service.dart';
 import 'package:immoplus_pro/services/navigation_service.dart';
@@ -90,6 +92,9 @@ class SessionManager {
     if (registerPush) {
       getIt<NotificationService>().suscribeCurrentUser();
     }
+
+    // Démarre le suivi du temps d'utilisation dès l'authentification
+    unawaited(AppUsageTrackerService.instance.onUserAuthenticated());
   }
 
   Future<UserModelSchema?> getCurrentUser() async {
@@ -138,7 +143,14 @@ class SessionManager {
       getIt<AnalyticsService>().clearUser();
       getIt<CrashlyticsService>().clearUserId();
 
-      // ⚠️ CRITIQUE : Désabonner du backend AVANT de vider le token de session
+      // ⚠️ CRITIQUE : Terminer la session d'utilisation et désabonner du backend
+      // AVANT de vider le token de session
+      try {
+        await AppUsageTrackerService.instance.onUserLogout();
+      } catch (e) {
+        log('Error ending app usage session on logout: $e');
+      }
+
       try {
         await getIt<NotificationService>().unsubcribeCurrentUser();
       } catch (e) {

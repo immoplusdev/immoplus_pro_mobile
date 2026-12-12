@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:immoplus_pro/core/injection.dart';
+import 'package:immoplus_pro/data/models/residence/residence_rejection_notice.dart';
 import 'package:immoplus_pro/features/create_residence/entity/image_upload_item.dart';
 import 'package:immoplus_pro/features/residence_creation/logic/field_validator.dart';
 import 'package:immoplus_pro/features/residence_creation/logic/residence_creation_state.dart';
@@ -39,6 +40,11 @@ class ResidenceCreationCubit extends Cubit<ResidenceCreationState> {
       emit(ResidenceCreationState(
         loadStatus: FlowLoadStatus.ready,
         flow: flow,
+        rejectionHints:
+            residence == null ? const {} : _rejectionHints(residence, flow),
+        rejectionNotice: residence == null
+            ? null
+            : _rejectionNotice(residence, residenceId!),
         values: residence == null
             ? ResidenceFormValues.initial(flow)
             : ResidenceFormValues.fromResidence(flow, residence),
@@ -47,6 +53,50 @@ class ResidenceCreationCubit extends Cubit<ResidenceCreationState> {
     } catch (_) {
       emit(const ResidenceCreationState(loadStatus: FlowLoadStatus.failed));
     }
+  }
+
+  static ResidenceRejectionNotice? _rejectionNotice(
+      Map<String, dynamic> residence, String residenceId) {
+    final rejection = residence['lastRejection'];
+    if (rejection is! Map && residence['statusValidation'] != 'rejete') {
+      return null;
+    }
+    return ResidenceRejectionNotice.fromJson({
+      if (rejection is Map) ...Map<String, dynamic>.from(rejection),
+      'residenceId': residenceId,
+      'residenceName': residence['nom'],
+    });
+  }
+
+  static const _rejectionFieldKeys = <String, String>{
+    'PHOTOS_INSUFFISANTES': ResidenceFieldKeys.photos,
+    'ADRESSE_IMPRECISE': ResidenceFieldKeys.location,
+    'DESCRIPTION_INCOMPLETE': 'description',
+    'PRIX_INCOHERENT': ResidenceFieldKeys.baseNightlyPrice,
+  };
+
+  static Map<String, String> _rejectionHints(
+    Map<String, dynamic> residence,
+    CreationFlow flow,
+  ) {
+    final rejection = residence['lastRejection'];
+    if (rejection is! Map || rejection['reasons'] is! List) return const {};
+
+    final availableKeys = flow.allFields.map((field) => field.key).toSet();
+    final hints = <String, String>{};
+    for (final reason in rejection['reasons'] as List) {
+      if (reason is! Map) continue;
+      final key = _rejectionFieldKeys[reason['code']];
+      final label = reason['label'];
+      if (key == null || !availableKeys.contains(key) || label is! String) {
+        continue;
+      }
+      final message = label.trim();
+      if (message.isEmpty) continue;
+      hints.update(key, (existing) => '$existing\n$message',
+          ifAbsent: () => message);
+    }
+    return hints;
   }
 
   void setValue(String key, Object? value) {
@@ -135,6 +185,7 @@ class ResidenceCreationCubit extends Cubit<ResidenceCreationState> {
   /// Valide l'étape courante puis passe à la suivante, ou soumet si c'est la
   /// dernière.
   Future<void> next() async {
+    if (state.isSubmitting) return;
     final errors = _validateStep(state.currentStep!);
     emit(state.copyWith(fieldErrors: errors, generalErrors: const []));
     if (errors.isNotEmpty) return;
@@ -144,6 +195,16 @@ class ResidenceCreationCubit extends Cubit<ResidenceCreationState> {
     } else {
       emit(state.copyWith(stepIndex: state.stepIndex + 1));
     }
+  }
+
+  /// En édition, sauvegarde depuis n'importe quelle étape. Le serveur valide
+  /// la résidence complète et renvoie aux champs concernés en cas d'erreur.
+  Future<void> saveChanges() async {
+    if (!isEditing || state.isSubmitting || state.currentStep == null) return;
+    final errors = _validateStep(state.currentStep!);
+    emit(state.copyWith(fieldErrors: errors, generalErrors: const []));
+    if (errors.isNotEmpty) return;
+    await _submit();
   }
 
   Map<String, String> _validateStep(CreationStep step) {

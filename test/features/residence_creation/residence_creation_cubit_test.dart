@@ -271,6 +271,34 @@ void main() {
       return edit;
     }
 
+    test('associe les motifs précis aux champs du flow en édition', () async {
+      repository.residenceToEdit = {
+        ...fixture('residence_new_format.json'),
+        'lastRejection': {
+          'reasons': [
+            {'code': 'PHOTOS_INSUFFISANTES', 'label': 'Photos insuffisantes'},
+            {'code': 'ADRESSE_IMPRECISE', 'label': 'Adresse imprécise'},
+            {'code': 'DOUBLON', 'label': 'Doublon'},
+          ],
+        },
+      };
+      final edit =
+          ResidenceCreationCubit(repository: repository, residenceId: 'res-9');
+      addTearDown(edit.close);
+
+      await edit.load();
+
+      expect(edit.state.rejectionHints, {
+        'photos': 'Photos insuffisantes',
+        'location': 'Adresse imprécise',
+      });
+      expect(edit.state.rejectionNotice?.residenceName, 'test');
+      expect(edit.state.rejectionNotice?.reasons,
+          ['Photos insuffisantes', 'Adresse imprécise', 'Doublon']);
+      expect(cubit.state.rejectionHints, isEmpty);
+      expect(cubit.state.rejectionNotice, isNull);
+    });
+
     test('préremplit le formulaire depuis une résidence au nouveau format',
         () async {
       final values = (await editing('residence_new_format.json')).state.values;
@@ -341,6 +369,29 @@ void main() {
       expect(payload['baseNightlyPrice'], 1000);
       expect(edit.state.updated, isTrue);
       expect(edit.state.created, isNull);
+    });
+
+    test('enregistre dès la première étape après une modification', () async {
+      final edit = await editing('residence_new_format.json');
+      edit.setValue('name', 'Villa corrigée');
+
+      await edit.saveChanges();
+
+      expect(edit.state.stepIndex, 0);
+      expect(repository.updatedId, 'res-9');
+      expect(repository.updatedPayload?['nom'], 'Villa corrigée');
+      expect(edit.state.updated, isTrue);
+    });
+
+    test('bloque la sauvegarde si le champ courant est invalide', () async {
+      final edit = await editing('residence_new_format.json');
+      edit.setValue('name', '');
+
+      await edit.saveChanges();
+
+      expect(repository.updatedPayload, isNull);
+      expect(edit.state.fieldErrors['name'], isNotNull);
+      expect(edit.state.updated, isFalse);
     });
 
     test('une erreur du serveur reste sur le formulaire', () async {

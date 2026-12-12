@@ -7,6 +7,7 @@ enum DashboardAction {
   transactions('transactions'),
   scanner('scanner'),
   statistics('statistics'),
+  proStatus('pro_status'),
   support('support'),
   boost('boost');
 

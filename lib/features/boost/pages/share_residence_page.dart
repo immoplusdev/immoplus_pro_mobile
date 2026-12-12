@@ -52,7 +52,6 @@ class _ShareResidencePageState extends State<ShareResidencePage> {
     _messageController = TextEditingController(
       text: BoostResidenceFormatter.buildDefaultInvitationMessage(
         widget.residence,
-        widget.shareLink.url,
       ),
     );
   }
@@ -85,9 +84,16 @@ class _ShareResidencePageState extends State<ShareResidencePage> {
   }
 
   Future<void> _shareLink() async {
-    final textToShare = _messageController.text.trim().isNotEmpty
-        ? _messageController.text.trim()
-        : widget.shareLink.url;
+    final message = _messageController.text.trim();
+    final url = widget.shareLink.url.trim();
+    final String textToShare;
+    if (message.isEmpty) {
+      textToShare = url;
+    } else if (url.isEmpty || message.contains(url)) {
+      textToShare = message;
+    } else {
+      textToShare = '$message\n$url';
+    }
 
     final origin = ShareService.getSharePositionFromKey(_shareButtonKey);
     await ShareService.shareText(

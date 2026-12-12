@@ -134,6 +134,19 @@ class _ResidencesPageV2State extends State<ResidencesPageV2> {
     });
   }
 
+  Future<void> _openResidence(ResidenceModel residence) async {
+    if (residence.statusValidation == 'rejete') {
+      await context.pushNamed(ResidenceCreationPage.editName,
+          pathParameters: {'id': residence.id});
+      _pagingController.refresh();
+      return;
+    }
+    if (!mounted) return;
+    await context.pushNamed(ResidenceDetailsPageV2.name,
+        pathParameters: {'id': residence.id});
+    _pagingController.refresh();
+  }
+
   @override
   void dispose() {
     _pagingController.dispose();
@@ -242,11 +255,7 @@ class _ResidencesPageV2State extends State<ResidencesPageV2> {
                   builderDelegate: PagedChildBuilderDelegate<ResidenceModel>(
                     itemBuilder: (context, item, index) => ResidenceGridCard(
                       residence: item,
-                      onTap: () async {
-                        await context.pushNamed(ResidenceDetailsPageV2.name,
-                            pathParameters: {'id': item.id});
-                        _pagingController.refresh();
-                      },
+                      onTap: () => _openResidence(item),
                     ),
                     firstPageProgressIndicatorBuilder: (_) => const Center(
                       child: CupertinoActivityIndicator(),

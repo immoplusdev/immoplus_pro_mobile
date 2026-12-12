@@ -14,6 +14,7 @@ import 'package:immoplus_pro/features/residence_creation/widgets/layout/creation
 import 'package:immoplus_pro/features/residence_creation/widgets/layout/step_intro.dart';
 import 'package:immoplus_pro/features/residence_creation/widgets/step/step_content.dart';
 import 'package:immoplus_pro/features/residence_detail/residence_details_page_v2.dart';
+import 'package:immoplus_pro/features/residence/widgets/residence_rejection_sheet.dart';
 
 /// Création d'une résidence : les étapes et les champs viennent de
 /// `GET /properties/creation-flow`.
@@ -43,11 +44,34 @@ class _ResidenceCreationView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ResidenceCreationCubit, ResidenceCreationState>(
-      listenWhen: (previous, current) => !previous.updated && current.updated,
+      listenWhen: (previous, current) =>
+          (!previous.updated && current.updated) ||
+          (previous.loadStatus != FlowLoadStatus.ready &&
+              current.loadStatus == FlowLoadStatus.ready &&
+              current.rejectionNotice != null),
       listener: (context, state) {
-        EasyLoadingHandler.showSuccessToast(
-            text: 'Résidence modifiée avec succès');
-        context.pop(true);
+        if (state.updated) {
+          EasyLoadingHandler.showSuccessToast(
+              text: 'Résidence modifiée avec succès');
+          context.pop(true);
+          return;
+        }
+        final notice = state.rejectionNotice;
+        if (notice == null) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
+          showModalBottomSheet<void>(
+            context: context,
+            useRootNavigator: true,
+            backgroundColor: Colors.transparent,
+            barrierColor: Colors.black.withValues(alpha: 0.6),
+            isScrollControlled: true,
+            builder: (sheetCtx) => ResidenceRejectionSheet(
+              notice: notice,
+              onClose: () => Navigator.of(sheetCtx).pop(),
+            ),
+          );
+        });
       },
       builder: (context, state) {
         final created = state.created;
@@ -142,6 +166,7 @@ class _FormView extends StatelessWidget {
                 isSubmitting: state.isSubmitting,
                 onPrevious: cubit.previous,
                 onNext: cubit.next,
+                onSave: isEditing ? cubit.saveChanges : null,
                 lastStepLabel: isEditing ? 'Enregistrer' : 'Créer ma résidence',
               ),
             ],

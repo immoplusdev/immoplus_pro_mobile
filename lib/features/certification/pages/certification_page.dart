@@ -12,13 +12,19 @@ class CertificationPage extends StatefulWidget {
   static const String name = 'CERTIFICATION_PAGE';
   static const String routePath = '/certification';
 
-  const CertificationPage({super.key});
+  const CertificationPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<CertificationPage> createState() => _CertificationPageState();
 }
 
-class _CertificationPageState extends State<CertificationPage> {
+class _CertificationPageState extends State<CertificationPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => widget.embedded;
+
   @override
   void initState() {
     super.initState();
@@ -28,25 +34,28 @@ class _CertificationPageState extends State<CertificationPage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'Certification',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: false,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              backgroundColor: Colors.white,
+              elevation: 0,
+              title: const Text(
+                'Certification',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+              centerTitle: false,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.black),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
       body: BlocBuilder<CertificationCubit, RequestState>(
         builder: (context, state) {
           if (state is REQUEST_LOADING || state is REQUEST_INITIAL) {
@@ -114,27 +123,28 @@ class _CertificationPageState extends State<CertificationPage> {
           const Gap(30),
 
           // Action button
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => Navigator.pop(context),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          if (!widget.embedded)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  side: BorderSide(color: AppColors.primary),
                 ),
-                side: BorderSide(color: AppColors.primary),
-              ),
-              child: Text(
-                'Retour',
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                child: Text(
+                  'Retour',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
-          ),
           const Gap(20),
         ],
       ),

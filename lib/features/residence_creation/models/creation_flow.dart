@@ -13,6 +13,7 @@ enum CreationFieldType {
   time('time'),
   toggle('switch'),
   money('money'),
+  number('number'),
   chips('chips'),
   timeChips('time_chips'),
   unknown('');
@@ -109,6 +110,7 @@ class CreationField {
     this.outputs = const {},
     this.visibleWhen,
     this.currency,
+    this.suffix,
   });
 
   final String key;
@@ -135,6 +137,7 @@ class CreationField {
   final Map<String, String> outputs;
   final VisibleWhen? visibleWhen;
   final String? currency;
+  final String? suffix;
 
   /// Options sélectionnables (les options désactivées sont écartées).
   List<FieldOption> get enabledOptions =>
@@ -170,6 +173,7 @@ class CreationField {
             ? null
             : VisibleWhen.fromJson(json['visibleWhen'] as Map<String, dynamic>),
         currency: json['currency'] as String?,
+        suffix: json['suffix'] as String?,
       );
 }
 

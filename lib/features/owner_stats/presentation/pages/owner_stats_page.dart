@@ -1,8 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:immoplus_pro/features/notification/notification_page.dart';
 import 'package:immoplus_pro/features/owner_stats/data/models/owner_stats_dto.dart';
 import 'package:immoplus_pro/features/owner_stats/logic/owner_stats_cubit.dart';
 import 'package:immoplus_pro/features/owner_stats/logic/owner_stats_state.dart';
@@ -20,7 +18,9 @@ import 'package:immoplus_pro/services/analytics_service.dart';
 import 'package:immoplus_pro/core/injection.dart';
 
 class OwnerStatsPage extends StatefulWidget {
-  const OwnerStatsPage({super.key});
+  const OwnerStatsPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   static String name = 'OWNER_STATS';
   static String routePath() => '/statistics_v2';
@@ -29,7 +29,11 @@ class OwnerStatsPage extends StatefulWidget {
   State<OwnerStatsPage> createState() => _OwnerStatsPageState();
 }
 
-class _OwnerStatsPageState extends State<OwnerStatsPage> {
+class _OwnerStatsPageState extends State<OwnerStatsPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => widget.embedded;
+
   @override
   void initState() {
     super.initState();
@@ -38,15 +42,18 @@ class _OwnerStatsPageState extends State<OwnerStatsPage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return BlocProvider(
       create: (_) => OwnerStatsCubit()..loadStats(),
-      child: const _OwnerStatsView(),
+      child: _OwnerStatsView(embedded: widget.embedded),
     );
   }
 }
 
 class _OwnerStatsView extends StatelessWidget {
-  const _OwnerStatsView();
+  const _OwnerStatsView({required this.embedded});
+
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -54,43 +61,45 @@ class _OwnerStatsView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        leading: const SizedBox.shrink(),
-        leadingWidth: 0,
-        title: const Text(
-          'Statistiques',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: StatsColors.textPrimary,
-          ),
-        ),
-        centerTitle: false,
-        // actions: [
-        //   Padding(
-        //     padding: const EdgeInsets.only(right: 16),
-        //     child: GestureDetector(
-        //       onTap: () => context.push(NotificationPage.routePath()),
-        //       child: Container(
-        //         width: 40,
-        //         height: 40,
-        //         decoration: const BoxDecoration(
-        //           color: StatsColors.brandIce,
-        //           shape: BoxShape.circle,
-        //         ),
-        //         child: const Icon(
-        //           CupertinoIcons.bell,
-        //           size: 18,
-        //           color: StatsColors.brand,
-        //         ),
-        //       ),
-        //     ),
-        //   ),
-        // ],
-      ),
+      appBar: embedded
+          ? null
+          : AppBar(
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.white,
+              elevation: 0,
+              leading: const SizedBox.shrink(),
+              leadingWidth: 0,
+              title: const Text(
+                'Statistiques',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: StatsColors.textPrimary,
+                ),
+              ),
+              centerTitle: false,
+              // actions: [
+              //   Padding(
+              //     padding: const EdgeInsets.only(right: 16),
+              //     child: GestureDetector(
+              //       onTap: () => context.push(NotificationPage.routePath()),
+              //       child: Container(
+              //         width: 40,
+              //         height: 40,
+              //         decoration: const BoxDecoration(
+              //           color: StatsColors.brandIce,
+              //           shape: BoxShape.circle,
+              //         ),
+              //         child: const Icon(
+              //           CupertinoIcons.bell,
+              //           size: 18,
+              //           color: StatsColors.brand,
+              //         ),
+              //       ),
+              //     ),
+              //   ),
+              // ],
+            ),
       body: RefreshIndicator(
         color: StatsColors.brand,
         onRefresh: () => cubit.refresh(),

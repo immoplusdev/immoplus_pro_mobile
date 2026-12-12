@@ -4,6 +4,8 @@ import 'package:immoplus_pro/features/estates/estates_page_v2.dart';
 import 'package:immoplus_pro/features/reservations/pending/pending_reservations_page.dart';
 import 'package:immoplus_pro/features/residence/residences_page.dart';
 import 'package:immoplus_pro/features/residence_detail/residence_details_page.dart';
+import 'package:immoplus_pro/features/residence_detail/residence_details_page_v2.dart';
+import 'package:immoplus_pro/features/residence/residences_page_v2.dart';
 import 'package:immoplus_pro/features/visits/visit_history_page.dart';
 import 'package:immoplus_pro/features/ratings/pages/create_rating_page.dart';
 import 'package:immoplus_pro/features/ratings/pages/ratings_history_page.dart';
@@ -81,10 +83,11 @@ enum PushNotificationType {
   ratingRequest, // Demande de notation (évaluation)
   reverseSearchInvitation, // Invitation "reverse search" (vague propriétaire)
   newMessage, // Nouveau message (payload backend: type "new_message")
+  proReliability, // Avertissement de fiabilité pro
   marketing; // Notifications marketing (pro-notifications)
 
   /// Retourne la route correspondante
-  String? getRoute(String? id, {String? code}) {
+  String? getRoute(String? id, {String? code, String? event}) {
     switch (this) {
       case PushNotificationType.reservation:
         return BookingHistoryPage.route();
@@ -93,9 +96,11 @@ enum PushNotificationType {
         return VisitHistoryPage.route();
 
       case PushNotificationType.residence:
-        return id != null
-            ? ResidenceDetailsPage.route(id: id)
-            : ResidencesPage.route();
+        if (id == null || id.isEmpty) return ResidencesPageV2.routePath;
+        if (event == 'rejected') {
+          return ResidenceCreationPage.editRoutePath.replaceFirst(':id', id);
+        }
+        return ResidenceDetailsPageV2.routePath().replaceFirst(':id', id);
 
       case PushNotificationType.bienImmobilier:
         return id != null
@@ -166,7 +171,9 @@ enum PushNotificationType {
           case MarketingNotificationCode.proPerf02:
           case MarketingNotificationCode.proPerf05:
           case MarketingNotificationCode.proMilestoneFirstResidence:
-            return id != null ? ResidenceDetailsPage.route(id: id) : ResidencesPage.routePath();
+            return id != null
+                ? ResidenceDetailsPage.route(id: id)
+                : ResidencesPage.routePath();
 
           case MarketingNotificationCode.proNurt02:
           case MarketingNotificationCode.proReeng14:
@@ -184,7 +191,8 @@ enum PushNotificationType {
             return RatingsHistoryPage.routePath();
         }
 
-
+      case PushNotificationType.proReliability:
+        return HomePageV2.routePath;
       case PushNotificationType.wallet:
       // return HomePage.route();
       case PushNotificationType.payment:
@@ -234,6 +242,9 @@ enum PushNotificationType {
 
       case 'new_message':
         return PushNotificationType.newMessage;
+
+      case 'pro_reliability':
+        return PushNotificationType.proReliability;
 
       case 'marketing':
         return PushNotificationType.marketing;

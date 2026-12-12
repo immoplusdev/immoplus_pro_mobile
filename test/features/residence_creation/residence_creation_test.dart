@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:immoplus_pro/features/create_residence/entity/image_upload_item.dart';
 import 'package:immoplus_pro/features/residence_creation/logic/field_validator.dart';
+import 'package:immoplus_pro/features/residence_creation/logic/residence_form_values.dart';
 import 'package:immoplus_pro/features/residence_creation/logic/residence_payload_builder.dart';
 import 'package:immoplus_pro/features/residence_creation/models/creation_flow.dart';
 import 'package:immoplus_pro/features/residence_creation/models/creation_values.dart';
@@ -304,6 +305,80 @@ void main() {
       expect(ResidenceFieldKeys.fieldKeyForPayloadKey('miniature'), 'photos');
       expect(
           ResidenceFieldKeys.fieldKeyForPayloadKey('minNights'), 'minNights');
+    });
+  });
+
+  group('Type number et bornage de defaultValue', () {
+    test('parse type number avec suffix et valide min/max', () {
+      final field = CreationField.fromJson({
+        'key': 'weeklyDiscountPercent',
+        'type': 'number',
+        'label': 'Réduction (%)',
+        'defaultValue': 0,
+        'min': 0,
+        'max': 99,
+        'suffix': '%',
+        'helperText': 'Saisissez 0 pour ne pas appliquer de réduction.',
+      });
+
+      expect(field.type, CreationFieldType.number);
+      expect(field.suffix, '%');
+      expect(FieldValidator.validate(field, 0), isNull);
+      expect(FieldValidator.validate(field, 99), isNull);
+      expect(FieldValidator.validate(field, -1), 'Minimum 0');
+      expect(FieldValidator.validate(field, 100), 'Maximum 99');
+    });
+
+    test('borne defaultValue entre min et max sans crash', () {
+      final customFlow = CreationFlow.fromJson({
+        'flowVersion': '1',
+        'intent': 'STAY',
+        'title': 'Test',
+        'steps': [
+          {
+            'key': 'booking',
+            'title': 'Réservations',
+            'fields': [
+              {
+                'key': 'tooLowCounter',
+                'type': 'counter',
+                'defaultValue': 0,
+                'min': 2,
+                'max': 365,
+              },
+              {
+                'key': 'tooHighCounter',
+                'type': 'counter',
+                'defaultValue': 500,
+                'min': 2,
+                'max': 365,
+              },
+              {
+                'key': 'tooHighNumber',
+                'type': 'number',
+                'defaultValue': 150,
+                'min': 0,
+                'max': 99,
+                'suffix': '%',
+              },
+              {
+                'key': 'invertedBounds',
+                'type': 'counter',
+                'defaultValue': 10,
+                'min': 50,
+                'max': 20,
+              },
+            ],
+          },
+        ],
+      });
+
+      final values = ResidenceFormValues.initial(customFlow);
+
+      expect(values['tooLowCounter'], 2);
+      expect(values['tooHighCounter'], 365);
+      expect(values['tooHighNumber'], 99);
+      expect(values['invertedBounds'], 10);
     });
   });
 }

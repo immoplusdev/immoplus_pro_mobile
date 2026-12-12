@@ -21,18 +21,9 @@ abstract final class BoostResidenceFormatter {
   }
 
   static String formatLocation(ResidenceModel residence) {
-    final commune = residence.commune.trim();
-    final ville = residence.ville.trim();
-    final adresse = residence.adresse.trim();
-
-    if (commune.isNotEmpty &&
-        ville.isNotEmpty &&
-        commune.toLowerCase() != ville.toLowerCase()) {
-      return '$commune, $ville';
-    }
-    if (commune.isNotEmpty) return commune;
-    if (ville.isNotEmpty) return ville;
-    return adresse;
+    // L'API transmet commune et ville comme IDs dans ResidenceModel.
+    // L'adresse est le seul libellé de lieu disponible dans ce modèle.
+    return residence.adresse.trim();
   }
 
   static String formatSubtitle(ResidenceModel residence) {
@@ -52,50 +43,23 @@ abstract final class BoostResidenceFormatter {
     return '${ThousandsFormatter.format(price, separator: ' ')} FCFA/nuit';
   }
 
-  static String buildDefaultInvitationMessage(
-    ResidenceModel residence,
-    String shareUrl,
-  ) {
-    final name =
-        residence.nom.trim().isNotEmpty ? residence.nom.trim() : 'cette résidence';
-    final typeLower = residence.typeResidence.trim().toLowerCase();
-    final bedrooms = bedroomsCount(residence);
-    final commune = residence.commune.trim();
-    final ville = residence.ville.trim();
-    final adresse = residence.adresse.trim();
-
-    final String typePhrase;
-    if (typeLower.isEmpty) {
-      typePhrase = 'un logement';
-    } else if (_isFeminineType(typeLower)) {
-      typePhrase = 'une $typeLower';
-    } else {
-      typePhrase = 'un $typeLower';
+  static String buildDefaultInvitationMessage(ResidenceModel residence) {
+    final name = residence.nom.trim();
+    final location = formatLocation(residence);
+    final buffer = StringBuffer('Bonjour ! Voici ma résidence');
+    if (name.isNotEmpty) {
+      buffer.write(' $name');
     }
 
-    final buffer = StringBuffer('Bonjour ! Découvrez $name, $typePhrase');
-
-    if (bedrooms > 0) {
-      buffer.write(' $bedrooms chambre${bedrooms > 1 ? 's' : ''}');
-    }
-
-    if (commune.isNotEmpty &&
-        ville.isNotEmpty &&
-        commune.toLowerCase() != ville.toLowerCase()) {
-      buffer.write(' à $commune ($ville)');
-    } else if (commune.isNotEmpty) {
-      buffer.write(' à $commune');
-    } else if (ville.isNotEmpty) {
-      buffer.write(' à $ville');
-    } else if (adresse.isNotEmpty) {
-      buffer.write(' à $adresse');
+    if (location.isNotEmpty) {
+      buffer.write(' à $location');
     }
 
     final formattedPrice =
         ThousandsFormatter.format(residence.prixReservation, separator: ' ');
     buffer.write(
-      ' à $formattedPrice FCFA la nuit. '
-      'Réservez en quelques clics sur Immo Plus : $shareUrl',
+      ', à $formattedPrice FCFA la nuit. '
+      'Cliquez et réservez en quelques clics sur Immo Plus.',
     );
 
     return buffer.toString();
@@ -116,14 +80,5 @@ abstract final class BoostResidenceFormatter {
       return rawId;
     }
     return Utils.getImagePath(id: rawId);
-  }
-
-  static bool _isFeminineType(String typeLower) {
-    return typeLower.startsWith('villa') ||
-        typeLower.startsWith('maison') ||
-        typeLower.startsWith('résidence') ||
-        typeLower.startsWith('residence') ||
-        typeLower.startsWith('chambre') ||
-        typeLower.startsWith('suite');
   }
 }
