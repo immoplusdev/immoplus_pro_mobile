@@ -372,8 +372,17 @@ class $AssetsLottiesGen {
 class $AssetsSvgsGen {
   const $AssetsSvgsGen();
 
+  /// File path: assets/svgs/boost.svg
+  String get boost => 'assets/svgs/boost.svg';
+
   /// File path: assets/svgs/buildings.svg
   String get buildings => 'assets/svgs/buildings.svg';
+
+  /// File path: assets/svgs/calendar.svg
+  String get calendar => 'assets/svgs/calendar.svg';
+
+  /// Directory path: assets/svgs/catalog
+  $AssetsSvgsCatalogGen get catalog => const $AssetsSvgsCatalogGen();
 
   /// Directory path: assets/svgs/creation_icon
   $AssetsSvgsCreationIconGen get creationIcon =>
@@ -406,6 +415,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/money-recive.svg
   String get moneyRecive => 'assets/svgs/money-recive.svg';
 
+  /// File path: assets/svgs/percentage-circle.svg
+  String get percentageCircle => 'assets/svgs/percentage-circle.svg';
+
   /// File path: assets/svgs/retrait_dollars.svg
   String get retraitDollars => 'assets/svgs/retrait_dollars.svg';
 
@@ -414,6 +426,9 @@ class $AssetsSvgsGen {
 
   /// File path: assets/svgs/send-sqaure-2.svg
   String get sendSqaure2 => 'assets/svgs/send-sqaure-2.svg';
+
+  /// File path: assets/svgs/shield-tick.svg
+  String get shieldTick => 'assets/svgs/shield-tick.svg';
 
   /// Directory path: assets/svgs/undraw
   $AssetsSvgsUndrawGen get undraw => const $AssetsSvgsUndrawGen();
@@ -429,7 +444,9 @@ class $AssetsSvgsGen {
 
   /// List of all assets
   List<dynamic> get values => [
+    boost,
     buildings,
+    calendar,
     documentText,
     dollard,
     empty,
@@ -438,9 +455,11 @@ class $AssetsSvgsGen {
     information,
     lobby,
     moneyRecive,
+    percentageCircle,
     retraitDollars,
     scan,
     sendSqaure2,
+    shieldTick,
     userEdit,
     userSquare,
     verify,
@@ -524,6 +543,506 @@ class $AssetsImgOnboardingGen {
 
   /// List of all assets
   List<AssetGenImage> get values => [a1, a1V2, a2, a2V2, a3, a3V2, a4];
+}
+
+class $AssetsSvgsCatalogGen {
+  const $AssetsSvgsCatalogGen();
+
+  /// File path: assets/svgs/catalog/alarm.svg
+  String get alarm => 'assets/svgs/catalog/alarm.svg';
+
+  /// File path: assets/svgs/catalog/awning.svg
+  String get awning => 'assets/svgs/catalog/awning.svg';
+
+  /// File path: assets/svgs/catalog/badge_reader.svg
+  String get badgeReader => 'assets/svgs/catalog/badge_reader.svg';
+
+  /// File path: assets/svgs/catalog/balcony.svg
+  String get balcony => 'assets/svgs/catalog/balcony.svg';
+
+  /// File path: assets/svgs/catalog/barbecue.svg
+  String get barbecue => 'assets/svgs/catalog/barbecue.svg';
+
+  /// File path: assets/svgs/catalog/basketball.svg
+  String get basketball => 'assets/svgs/catalog/basketball.svg';
+
+  /// File path: assets/svgs/catalog/bathrobe.svg
+  String get bathrobe => 'assets/svgs/catalog/bathrobe.svg';
+
+  /// File path: assets/svgs/catalog/battery_bolt.svg
+  String get batteryBolt => 'assets/svgs/catalog/battery_bolt.svg';
+
+  /// File path: assets/svgs/catalog/bench.svg
+  String get bench => 'assets/svgs/catalog/bench.svg';
+
+  /// File path: assets/svgs/catalog/bike.svg
+  String get bike => 'assets/svgs/catalog/bike.svg';
+
+  /// File path: assets/svgs/catalog/billiards.svg
+  String get billiards => 'assets/svgs/catalog/billiards.svg';
+
+  /// File path: assets/svgs/catalog/blender.svg
+  String get blender => 'assets/svgs/catalog/blender.svg';
+
+  /// File path: assets/svgs/catalog/blinds.svg
+  String get blinds => 'assets/svgs/catalog/blinds.svg';
+
+  /// File path: assets/svgs/catalog/bread_machine.svg
+  String get breadMachine => 'assets/svgs/catalog/bread_machine.svg';
+
+  /// File path: assets/svgs/catalog/broom.svg
+  String get broom => 'assets/svgs/catalog/broom.svg';
+
+  /// File path: assets/svgs/catalog/bulb.svg
+  String get bulb => 'assets/svgs/catalog/bulb.svg';
+
+  /// File path: assets/svgs/catalog/bungalow.svg
+  String get bungalow => 'assets/svgs/catalog/bungalow.svg';
+
+  /// File path: assets/svgs/catalog/cctv.svg
+  String get cctv => 'assets/svgs/catalog/cctv.svg';
+
+  /// File path: assets/svgs/catalog/clothesline.svg
+  String get clothesline => 'assets/svgs/catalog/clothesline.svg';
+
+  /// File path: assets/svgs/catalog/co_detector.svg
+  String get coDetector => 'assets/svgs/catalog/co_detector.svg';
+
+  /// File path: assets/svgs/catalog/cocktail.svg
+  String get cocktail => 'assets/svgs/catalog/cocktail.svg';
+
+  /// File path: assets/svgs/catalog/coffee_maker.svg
+  String get coffeeMaker => 'assets/svgs/catalog/coffee_maker.svg';
+
+  /// File path: assets/svgs/catalog/compost.svg
+  String get compost => 'assets/svgs/catalog/compost.svg';
+
+  /// File path: assets/svgs/catalog/crib.svg
+  String get crib => 'assets/svgs/catalog/crib.svg';
+
+  /// File path: assets/svgs/catalog/curtains.svg
+  String get curtains => 'assets/svgs/catalog/curtains.svg';
+
+  /// File path: assets/svgs/catalog/darts.svg
+  String get darts => 'assets/svgs/catalog/darts.svg';
+
+  /// File path: assets/svgs/catalog/decoder.svg
+  String get decoder => 'assets/svgs/catalog/decoder.svg';
+
+  /// File path: assets/svgs/catalog/desk.svg
+  String get desk => 'assets/svgs/catalog/desk.svg';
+
+  /// File path: assets/svgs/catalog/dice.svg
+  String get dice => 'assets/svgs/catalog/dice.svg';
+
+  /// File path: assets/svgs/catalog/dishes.svg
+  String get dishes => 'assets/svgs/catalog/dishes.svg';
+
+  /// File path: assets/svgs/catalog/dishwasher.svg
+  String get dishwasher => 'assets/svgs/catalog/dishwasher.svg';
+
+  /// File path: assets/svgs/catalog/dispenser.svg
+  String get dispenser => 'assets/svgs/catalog/dispenser.svg';
+
+  /// File path: assets/svgs/catalog/diving_mask.svg
+  String get divingMask => 'assets/svgs/catalog/diving_mask.svg';
+
+  /// File path: assets/svgs/catalog/dryer.svg
+  String get dryer => 'assets/svgs/catalog/dryer.svg';
+
+  /// File path: assets/svgs/catalog/dumbbell.svg
+  String get dumbbell => 'assets/svgs/catalog/dumbbell.svg';
+
+  /// File path: assets/svgs/catalog/ebike.svg
+  String get ebike => 'assets/svgs/catalog/ebike.svg';
+
+  /// File path: assets/svgs/catalog/elevator.svg
+  String get elevator => 'assets/svgs/catalog/elevator.svg';
+
+  /// File path: assets/svgs/catalog/escooter.svg
+  String get escooter => 'assets/svgs/catalog/escooter.svg';
+
+  /// File path: assets/svgs/catalog/ev_charger.svg
+  String get evCharger => 'assets/svgs/catalog/ev_charger.svg';
+
+  /// File path: assets/svgs/catalog/evac_plan.svg
+  String get evacPlan => 'assets/svgs/catalog/evac_plan.svg';
+
+  /// File path: assets/svgs/catalog/exit.svg
+  String get exit => 'assets/svgs/catalog/exit.svg';
+
+  /// File path: assets/svgs/catalog/extinguisher.svg
+  String get extinguisher => 'assets/svgs/catalog/extinguisher.svg';
+
+  /// File path: assets/svgs/catalog/filter.svg
+  String get filter => 'assets/svgs/catalog/filter.svg';
+
+  /// File path: assets/svgs/catalog/fire_pit.svg
+  String get firePit => 'assets/svgs/catalog/fire_pit.svg';
+
+  /// File path: assets/svgs/catalog/fireplace.svg
+  String get fireplace => 'assets/svgs/catalog/fireplace.svg';
+
+  /// File path: assets/svgs/catalog/first_aid.svg
+  String get firstAid => 'assets/svgs/catalog/first_aid.svg';
+
+  /// File path: assets/svgs/catalog/floor_heating.svg
+  String get floorHeating => 'assets/svgs/catalog/floor_heating.svg';
+
+  /// File path: assets/svgs/catalog/fondue.svg
+  String get fondue => 'assets/svgs/catalog/fondue.svg';
+
+  /// File path: assets/svgs/catalog/foosball.svg
+  String get foosball => 'assets/svgs/catalog/foosball.svg';
+
+  /// File path: assets/svgs/catalog/freezer.svg
+  String get freezer => 'assets/svgs/catalog/freezer.svg';
+
+  /// File path: assets/svgs/catalog/gamepad.svg
+  String get gamepad => 'assets/svgs/catalog/gamepad.svg';
+
+  /// File path: assets/svgs/catalog/garden.svg
+  String get garden => 'assets/svgs/catalog/garden.svg';
+
+  /// File path: assets/svgs/catalog/garden_kit.svg
+  String get gardenKit => 'assets/svgs/catalog/garden_kit.svg';
+
+  /// File path: assets/svgs/catalog/gate.svg
+  String get gate => 'assets/svgs/catalog/gate.svg';
+
+  /// File path: assets/svgs/catalog/generator.svg
+  String get generator => 'assets/svgs/catalog/generator.svg';
+
+  /// File path: assets/svgs/catalog/guard.svg
+  String get guard => 'assets/svgs/catalog/guard.svg';
+
+  /// File path: assets/svgs/catalog/hairdryer.svg
+  String get hairdryer => 'assets/svgs/catalog/hairdryer.svg';
+
+  /// File path: assets/svgs/catalog/hammock.svg
+  String get hammock => 'assets/svgs/catalog/hammock.svg';
+
+  /// File path: assets/svgs/catalog/hanger.svg
+  String get hanger => 'assets/svgs/catalog/hanger.svg';
+
+  /// File path: assets/svgs/catalog/heater.svg
+  String get heater => 'assets/svgs/catalog/heater.svg';
+
+  /// File path: assets/svgs/catalog/high_chair.svg
+  String get highChair => 'assets/svgs/catalog/high_chair.svg';
+
+  /// File path: assets/svgs/catalog/hob.svg
+  String get hob => 'assets/svgs/catalog/hob.svg';
+
+  /// File path: assets/svgs/catalog/humidifier.svg
+  String get humidifier => 'assets/svgs/catalog/humidifier.svg';
+
+  /// File path: assets/svgs/catalog/ice_cube.svg
+  String get iceCube => 'assets/svgs/catalog/ice_cube.svg';
+
+  /// File path: assets/svgs/catalog/intercom.svg
+  String get intercom => 'assets/svgs/catalog/intercom.svg';
+
+  /// File path: assets/svgs/catalog/iron.svg
+  String get iron => 'assets/svgs/catalog/iron.svg';
+
+  /// File path: assets/svgs/catalog/jacuzzi.svg
+  String get jacuzzi => 'assets/svgs/catalog/jacuzzi.svg';
+
+  /// File path: assets/svgs/catalog/kayak.svg
+  String get kayak => 'assets/svgs/catalog/kayak.svg';
+
+  /// File path: assets/svgs/catalog/kettle.svg
+  String get kettle => 'assets/svgs/catalog/kettle.svg';
+
+  /// File path: assets/svgs/catalog/key_box.svg
+  String get keyBox => 'assets/svgs/catalog/key_box.svg';
+
+  /// File path: assets/svgs/catalog/keypad.svg
+  String get keypad => 'assets/svgs/catalog/keypad.svg';
+
+  /// File path: assets/svgs/catalog/kitchenette.svg
+  String get kitchenette => 'assets/svgs/catalog/kitchenette.svg';
+
+  /// File path: assets/svgs/catalog/leaf_blower.svg
+  String get leafBlower => 'assets/svgs/catalog/leaf_blower.svg';
+
+  /// File path: assets/svgs/catalog/leak_detector.svg
+  String get leakDetector => 'assets/svgs/catalog/leak_detector.svg';
+
+  /// File path: assets/svgs/catalog/lockers.svg
+  String get lockers => 'assets/svgs/catalog/lockers.svg';
+
+  /// File path: assets/svgs/catalog/loft.svg
+  String get loft => 'assets/svgs/catalog/loft.svg';
+
+  /// File path: assets/svgs/catalog/luggage.svg
+  String get luggage => 'assets/svgs/catalog/luggage.svg';
+
+  /// File path: assets/svgs/catalog/mic.svg
+  String get mic => 'assets/svgs/catalog/mic.svg';
+
+  /// File path: assets/svgs/catalog/minigolf.svg
+  String get minigolf => 'assets/svgs/catalog/minigolf.svg';
+
+  /// File path: assets/svgs/catalog/mirror.svg
+  String get mirror => 'assets/svgs/catalog/mirror.svg';
+
+  /// File path: assets/svgs/catalog/motion.svg
+  String get motion => 'assets/svgs/catalog/motion.svg';
+
+  /// File path: assets/svgs/catalog/mower.svg
+  String get mower => 'assets/svgs/catalog/mower.svg';
+
+  /// File path: assets/svgs/catalog/net.svg
+  String get net => 'assets/svgs/catalog/net.svg';
+
+  /// File path: assets/svgs/catalog/outdoor_shower.svg
+  String get outdoorShower => 'assets/svgs/catalog/outdoor_shower.svg';
+
+  /// File path: assets/svgs/catalog/oven.svg
+  String get oven => 'assets/svgs/catalog/oven.svg';
+
+  /// File path: assets/svgs/catalog/paddle.svg
+  String get paddle => 'assets/svgs/catalog/paddle.svg';
+
+  /// File path: assets/svgs/catalog/paper_roll.svg
+  String get paperRoll => 'assets/svgs/catalog/paper_roll.svg';
+
+  /// File path: assets/svgs/catalog/parasol.svg
+  String get parasol => 'assets/svgs/catalog/parasol.svg';
+
+  /// File path: assets/svgs/catalog/petanque.svg
+  String get petanque => 'assets/svgs/catalog/petanque.svg';
+
+  /// File path: assets/svgs/catalog/pingpong.svg
+  String get pingpong => 'assets/svgs/catalog/pingpong.svg';
+
+  /// File path: assets/svgs/catalog/pizza_oven.svg
+  String get pizzaOven => 'assets/svgs/catalog/pizza_oven.svg';
+
+  /// File path: assets/svgs/catalog/plancha.svg
+  String get plancha => 'assets/svgs/catalog/plancha.svg';
+
+  /// File path: assets/svgs/catalog/plug.svg
+  String get plug => 'assets/svgs/catalog/plug.svg';
+
+  /// File path: assets/svgs/catalog/pool.svg
+  String get pool => 'assets/svgs/catalog/pool.svg';
+
+  /// File path: assets/svgs/catalog/pressure_cooker.svg
+  String get pressureCooker => 'assets/svgs/catalog/pressure_cooker.svg';
+
+  /// File path: assets/svgs/catalog/projector.svg
+  String get projector => 'assets/svgs/catalog/projector.svg';
+
+  /// File path: assets/svgs/catalog/purifier.svg
+  String get purifier => 'assets/svgs/catalog/purifier.svg';
+
+  /// File path: assets/svgs/catalog/safe.svg
+  String get safe => 'assets/svgs/catalog/safe.svg';
+
+  /// File path: assets/svgs/catalog/scale.svg
+  String get scale => 'assets/svgs/catalog/scale.svg';
+
+  /// File path: assets/svgs/catalog/scooter.svg
+  String get scooter => 'assets/svgs/catalog/scooter.svg';
+
+  /// File path: assets/svgs/catalog/smart_home.svg
+  String get smartHome => 'assets/svgs/catalog/smart_home.svg';
+
+  /// File path: assets/svgs/catalog/smoke_detector.svg
+  String get smokeDetector => 'assets/svgs/catalog/smoke_detector.svg';
+
+  /// File path: assets/svgs/catalog/solar_panel.svg
+  String get solarPanel => 'assets/svgs/catalog/solar_panel.svg';
+
+  /// File path: assets/svgs/catalog/speaker.svg
+  String get speaker => 'assets/svgs/catalog/speaker.svg';
+
+  /// File path: assets/svgs/catalog/sports_field.svg
+  String get sportsField => 'assets/svgs/catalog/sports_field.svg';
+
+  /// File path: assets/svgs/catalog/spray.svg
+  String get spray => 'assets/svgs/catalog/spray.svg';
+
+  /// File path: assets/svgs/catalog/sprinkler.svg
+  String get sprinkler => 'assets/svgs/catalog/sprinkler.svg';
+
+  /// File path: assets/svgs/catalog/teddy.svg
+  String get teddy => 'assets/svgs/catalog/teddy.svg';
+
+  /// File path: assets/svgs/catalog/tennis.svg
+  String get tennis => 'assets/svgs/catalog/tennis.svg';
+
+  /// File path: assets/svgs/catalog/toaster.svg
+  String get toaster => 'assets/svgs/catalog/toaster.svg';
+
+  /// File path: assets/svgs/catalog/toiletries.svg
+  String get toiletries => 'assets/svgs/catalog/toiletries.svg';
+
+  /// File path: assets/svgs/catalog/toolbox.svg
+  String get toolbox => 'assets/svgs/catalog/toolbox.svg';
+
+  /// File path: assets/svgs/catalog/towel_rail.svg
+  String get towelRail => 'assets/svgs/catalog/towel_rail.svg';
+
+  /// File path: assets/svgs/catalog/triplex.svg
+  String get triplex => 'assets/svgs/catalog/triplex.svg';
+
+  /// File path: assets/svgs/catalog/vacuum.svg
+  String get vacuum => 'assets/svgs/catalog/vacuum.svg';
+
+  /// File path: assets/svgs/catalog/wardrobe.svg
+  String get wardrobe => 'assets/svgs/catalog/wardrobe.svg';
+
+  /// File path: assets/svgs/catalog/water_heater.svg
+  String get waterHeater => 'assets/svgs/catalog/water_heater.svg';
+
+  /// File path: assets/svgs/catalog/water_tank.svg
+  String get waterTank => 'assets/svgs/catalog/water_tank.svg';
+
+  /// File path: assets/svgs/catalog/water_tower.svg
+  String get waterTower => 'assets/svgs/catalog/water_tower.svg';
+
+  /// File path: assets/svgs/catalog/well.svg
+  String get well => 'assets/svgs/catalog/well.svg';
+
+  /// File path: assets/svgs/catalog/wheelchair.svg
+  String get wheelchair => 'assets/svgs/catalog/wheelchair.svg';
+
+  /// File path: assets/svgs/catalog/whisky.svg
+  String get whisky => 'assets/svgs/catalog/whisky.svg';
+
+  /// File path: assets/svgs/catalog/wifi_fast.svg
+  String get wifiFast => 'assets/svgs/catalog/wifi_fast.svg';
+
+  /// List of all assets
+  List<String> get values => [
+    alarm,
+    awning,
+    badgeReader,
+    balcony,
+    barbecue,
+    basketball,
+    bathrobe,
+    batteryBolt,
+    bench,
+    bike,
+    billiards,
+    blender,
+    blinds,
+    breadMachine,
+    broom,
+    bulb,
+    bungalow,
+    cctv,
+    clothesline,
+    coDetector,
+    cocktail,
+    coffeeMaker,
+    compost,
+    crib,
+    curtains,
+    darts,
+    decoder,
+    desk,
+    dice,
+    dishes,
+    dishwasher,
+    dispenser,
+    divingMask,
+    dryer,
+    dumbbell,
+    ebike,
+    elevator,
+    escooter,
+    evCharger,
+    evacPlan,
+    exit,
+    extinguisher,
+    filter,
+    firePit,
+    fireplace,
+    firstAid,
+    floorHeating,
+    fondue,
+    foosball,
+    freezer,
+    gamepad,
+    garden,
+    gardenKit,
+    gate,
+    generator,
+    guard,
+    hairdryer,
+    hammock,
+    hanger,
+    heater,
+    highChair,
+    hob,
+    humidifier,
+    iceCube,
+    intercom,
+    iron,
+    jacuzzi,
+    kayak,
+    kettle,
+    keyBox,
+    keypad,
+    kitchenette,
+    leafBlower,
+    leakDetector,
+    lockers,
+    loft,
+    luggage,
+    mic,
+    minigolf,
+    mirror,
+    motion,
+    mower,
+    net,
+    outdoorShower,
+    oven,
+    paddle,
+    paperRoll,
+    parasol,
+    petanque,
+    pingpong,
+    pizzaOven,
+    plancha,
+    plug,
+    pool,
+    pressureCooker,
+    projector,
+    purifier,
+    safe,
+    scale,
+    scooter,
+    smartHome,
+    smokeDetector,
+    solarPanel,
+    speaker,
+    sportsField,
+    spray,
+    sprinkler,
+    teddy,
+    tennis,
+    toaster,
+    toiletries,
+    toolbox,
+    towelRail,
+    triplex,
+    vacuum,
+    wardrobe,
+    waterHeater,
+    waterTank,
+    waterTower,
+    well,
+    wheelchair,
+    whisky,
+    wifiFast,
+  ];
 }
 
 class $AssetsSvgsCreationIconGen {

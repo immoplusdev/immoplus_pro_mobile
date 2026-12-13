@@ -56,9 +56,7 @@ import 'package:immoplus_pro/features/pin_code/views/pin_code_page_v2.dart';
 import 'package:immoplus_pro/features/payments/payments_page_v2.dart';
 import 'package:immoplus_pro/features/payments/screen/withdraw_form_screen_v2.dart';
 import 'package:immoplus_pro/app_states/request_state.dart';
-import 'package:immoplus_pro/data/enums/account_source.dart';
-import 'package:immoplus_pro/cubits/banners/banners_cubit.dart';
-import 'package:immoplus_pro/features/home_v2/widgets/banner_card.dart';
+import 'package:immoplus_pro/features/home_v2/widgets/pro_performance_bento.dart';
 import 'package:immoplus_pro/features/reservations/pending/qr_scanner_page.dart';
 import 'package:immoplus_pro/data/models/reservations/reservation_model.dart';
 import 'package:immoplus_pro/data/repositories/logment_repository.dart';
@@ -110,7 +108,7 @@ class _HomePageV2State extends State<HomePageV2>
   final ValueNotifier<AlertViewFilter> _demandeFilterNotifier =
       ValueNotifier(AlertViewFilter.all);
 
-  late BannersCubit _bannersCubit;
+  final ScrollController _homeScrollController = ScrollController();
   int _totalReservations = 0;
   int _totalVisits = 0;
   int _totalDemandes = 0;
@@ -131,7 +129,6 @@ class _HomePageV2State extends State<HomePageV2>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     currentUser = SessionManager().currentUser;
-    _bannersCubit = context.read<BannersCubit>();
     _tabController = TabController(length: _tabs.length, vsync: this);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
@@ -153,8 +150,6 @@ class _HomePageV2State extends State<HomePageV2>
     notificationService.residenceRejectionNotifications
         .addListener(_onResidenceRejectionPush);
 
-    _bannersCubit.fetchBanners(source: AccountSource.proApp.value);
-    _bannersCubit.startPolling(source: AccountSource.proApp.value);
     _checkNotifActif();
     _loadCertificationBadge();
     _loadDemandesBadge();
@@ -687,7 +682,7 @@ class _HomePageV2State extends State<HomePageV2>
     getIt<NotificationService>()
         .residenceRejectionNotifications
         .removeListener(_onResidenceRejectionPush);
-    _bannersCubit.stopPolling();
+    _homeScrollController.dispose();
     _tabController.dispose();
     _pageController.dispose();
     _bookingFilterNotifier.dispose();
@@ -707,6 +702,7 @@ class _HomePageV2State extends State<HomePageV2>
     return Scaffold(
       backgroundColor: Colors.white,
       body: NestedScrollView(
+        controller: _homeScrollController,
         headerSliverBuilder: (context, innerBoxIsScrolled) {
           return [
             // L'en-tête bleu (fixed au scroll car pinned: true)
@@ -879,9 +875,19 @@ class _HomePageV2State extends State<HomePageV2>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BannerCard(
-                    onDismiss: () {
-                      context.read<BannersCubit>().setDismissed(true);
+                  ProPerformanceBento(
+                    onReliability: _openProStatus,
+                    onCertification: _goToCertification,
+                    onRequests: () {
+                      _bookingFilterNotifier.value = BookingFilterV2.nouvelle;
+                      _tabController.animateTo(0);
+                      if (_homeScrollController.hasClients) {
+                        _homeScrollController.animateTo(
+                          _homeScrollController.position.maxScrollExtent,
+                          duration: const Duration(milliseconds: 350),
+                          curve: Curves.easeOutCubic,
+                        );
+                      }
                     },
                   ),
                   Padding(
