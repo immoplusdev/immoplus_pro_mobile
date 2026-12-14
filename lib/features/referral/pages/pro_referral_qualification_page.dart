@@ -44,13 +44,13 @@ class ProReferralQualificationPage extends StatelessWidget {
     final isCredited = referral.isCredited;
     final isQualified = referral.isQualified;
 
-    final _StepVisualState step1State = steps.professionalAccountValidated
+    final _StepVisualState step1State = steps.professionalAccountActive
         ? _StepVisualState.done
         : _StepVisualState.active;
 
     final _StepVisualState step2State = steps.hasValidatedListing
         ? _StepVisualState.done
-        : steps.professionalAccountValidated
+        : steps.professionalAccountActive
             ? _StepVisualState.active
             : _StepVisualState.locked;
 
@@ -227,21 +227,21 @@ class ProReferralQualificationPage extends StatelessWidget {
                   children: [
                     _TimelineStepRow(
                       state: step1State,
-                      title: 'Compte validé',
-                      subtitle: steps.professionalAccountValidated
-                          ? 'Compte professionnel validé par Immo Plus.'
-                          : 'En attente de validation du compte professionnel.',
+                      title: 'Compte actif',
+                      subtitle: steps.professionalAccountActive
+                          ? 'Le compte professionnel est actif.'
+                          : 'Le compte professionnel doit être actif.',
                       showLineBelow: true,
-                      lineActive: steps.professionalAccountValidated,
+                      lineActive: steps.professionalAccountActive,
                     ),
                     _TimelineStepRow(
                       state: step2State,
                       title: 'Bien validé',
                       subtitle: steps.hasValidatedListing
                           ? '${referral.validatedListings > 0 ? referral.validatedListings : 1} bien${referral.validatedListings > 1 ? 's' : ''} validé${referral.validatedListings > 1 ? 's' : ''} par Immo Plus.'
-                          : steps.professionalAccountValidated
+                          : steps.professionalAccountActive
                               ? 'Un bien doit être publié et validé par Immo Plus.'
-                              : 'Après la validation du compte professionnel.',
+                              : 'Après l’activation du compte professionnel.',
                       showLineBelow: true,
                       lineActive: steps.hasValidatedListing,
                     ),
@@ -262,9 +262,15 @@ class ProReferralQualificationPage extends StatelessWidget {
                     ),
                     _TimelineStepRow(
                       state: step4State,
-                      title: isCredited ? 'Récompense créditée' : 'Récompense',
+                      title: isCredited
+                          ? isSelfView
+                              ? 'Récompense du parrain créditée'
+                              : 'Récompense créditée'
+                          : 'Récompense',
                       subtitle: isCredited
-                          ? '+ ${_formatAmount(rewardAmount)} F dans votre coffre professionnel.'
+                          ? isSelfView
+                              ? 'La récompense de ${_formatAmount(rewardAmount)} F a été créditée à votre parrain.'
+                              : '+ ${_formatAmount(rewardAmount)} F dans votre coffre professionnel.'
                           : isReversed
                               ? 'Aucune récompense créditée.'
                               : 'Créditée après qualification.',
@@ -278,8 +284,9 @@ class ProReferralQualificationPage extends StatelessWidget {
 
               // Bannière d'information en bas
               _buildBottomBanner(
-                step1Done: steps.professionalAccountValidated,
+                step1Done: steps.professionalAccountActive,
                 step2Done: steps.hasValidatedListing,
+                step3Done: steps.hasFirstPaidReservation,
                 isCredited: isCredited,
                 isReversed: isReversed,
                 rewardAmount: rewardAmount,
@@ -294,6 +301,7 @@ class ProReferralQualificationPage extends StatelessWidget {
   Widget _buildBottomBanner({
     required bool step1Done,
     required bool step2Done,
+    required bool step3Done,
     required bool isCredited,
     required bool isReversed,
     required int rewardAmount,
@@ -321,11 +329,23 @@ class ProReferralQualificationPage extends StatelessWidget {
       );
     }
 
+    if (step1Done && step2Done && step3Done) {
+      return _bannerBox(
+        bg: _kSuccessBg,
+        icon: Icons.hourglass_top_rounded,
+        iconColor: _kSuccessColor,
+        textColor: _kSuccessColor,
+        text: isSelfView
+            ? 'Vos trois critères sont remplis. La récompense de votre parrain est en cours de traitement.'
+            : 'Les trois critères sont remplis. Votre récompense est en cours de traitement.',
+      );
+    }
+
     final String nextAction;
     if (!step1Done) {
       nextAction = isSelfView
           ? 'Prochaine action : validation de votre compte professionnel par Immo Plus.'
-          : 'Prochaine action : en attente de la validation du compte de votre filleul par Immo Plus. Rien à faire de votre côté.';
+          : 'Prochaine action : le compte de votre filleul doit être actif. Rien à faire de votre côté.';
     } else if (!step2Done) {
       nextAction = isSelfView
           ? 'Prochaine action : publiez et faites valider au moins un bien sur Immo Plus.'

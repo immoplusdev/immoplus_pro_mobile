@@ -620,6 +620,11 @@ class AppRouter {
           initialWarnings: state.extra is List<ReliabilityWarning>
               ? state.extra as List<ReliabilityWarning>
               : const [],
+          initialTabIndex: state.uri.queryParameters['tab'] == 'warnings'
+              ? 1
+              : state.uri.queryParameters['tab'] == 'stats'
+                  ? 2
+                  : 1,
         ),
       ),
       GoRoute(

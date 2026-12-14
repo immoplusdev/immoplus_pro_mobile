@@ -91,9 +91,12 @@ class ProReferralValidationResult {
   String get referrerInitials {
     final name = (referrerName ?? '').trim();
     if (name.isEmpty) return 'PR';
-    final parts = name.split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    final parts =
+        name.split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
     if (parts.length == 1) {
-      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+      return parts.first
+          .substring(0, parts.first.length >= 2 ? 2 : 1)
+          .toUpperCase();
     }
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
@@ -123,13 +126,13 @@ class ProReferralValidationResult {
 class ProReferralSteps {
   const ProReferralSteps({
     this.accountCreated = false,
-    this.professionalAccountValidated = false,
+    this.professionalAccountActive = false,
     this.hasValidatedListing = false,
     this.hasFirstPaidReservation = false,
   });
 
   final bool accountCreated;
-  final bool professionalAccountValidated;
+  final bool professionalAccountActive;
   final bool hasValidatedListing;
   final bool hasFirstPaidReservation;
 
@@ -137,7 +140,8 @@ class ProReferralSteps {
     if (json == null) return const ProReferralSteps();
     return ProReferralSteps(
       accountCreated: json['accountCreated'] == true,
-      professionalAccountValidated: json['professionalAccountValidated'] == true,
+      professionalAccountActive: json['professionalAccountActive'] == true ||
+          json['professionalAccountValidated'] == true,
       hasValidatedListing: json['hasValidatedListing'] == true,
       hasFirstPaidReservation: json['hasFirstPaidReservation'] == true,
     );
@@ -189,10 +193,13 @@ class ProReferralItem {
 
   String get initials {
     final name = displayName.trim();
-    final parts = name.split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    final parts =
+        name.split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
     if (parts.isEmpty) return 'PR';
     if (parts.length == 1) {
-      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+      return parts.first
+          .substring(0, parts.first.length >= 2 ? 2 : 1)
+          .toUpperCase();
     }
     return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
   }
@@ -205,8 +212,7 @@ class ProReferralItem {
       status == ProReferralStatus.reversed ||
       rewardStatus?.toUpperCase() == 'REVERSED';
 
-  bool get isQualified =>
-      status == ProReferralStatus.qualified || isCredited;
+  bool get isQualified => status == ProReferralStatus.qualified || isCredited;
 
   factory ProReferralItem.fromJson(Map<String, dynamic> json) {
     final rawSteps = json['steps'];

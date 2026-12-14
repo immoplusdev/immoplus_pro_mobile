@@ -3,13 +3,14 @@ import 'package:intl/intl.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:immoplus_pro/data/models/dashboard/pro_performance.dart';
 import 'package:immoplus_pro/data/repositories/pro_performance_repository.dart';
+import 'package:shimmer/shimmer.dart';
 
-const _ink = Color(0xFF07020D);
+const _ink = Color(0xFF182230);
 const _brand = Color(0xFF2744DE);
 const _surfaces = [
-  Color(0xFF0D9488), // Turquoise — fiabilité
-  Color(0xFF8B5CF6), // Violet vif — certification
-  Color(0xFFE06C0A), // Orange mandarine — gains potentiels
+  Color(0xFF0D9488),
+  Color(0xFF8B5CF6),
+  Color(0xFFE06C0A),
 ];
 String _number(num value) => NumberFormat('#,##0.#', 'fr_FR').format(value);
 
@@ -117,30 +118,16 @@ class _ProPerformanceBentoState extends State<ProPerformanceBento>
             )
           else if (_loading)
             Semantics(
-                label: 'Chargement des objectifs',
-                child: _grid([
-                  for (var index = 0; index < 4; index++)
-                    Container(
-                      height: index == 3
-                          ? 72
-                          : index == 2
-                              ? 88
-                              : 116,
-                      padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                          color: const Color(0xFFF8F9FB),
-                          borderRadius: BorderRadius.circular(20)),
-                      child: Center(
-                        child: SizedBox(
-                          width: 40,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: _brand,
-                          ),
-                        ),
-                      ),
-                    ),
-                ]))
+              label: 'Chargement des objectifs',
+              child: ExcludeSemantics(
+                child: _grid(const [
+                  _BentoSkeletonCard(height: 108),
+                  _BentoSkeletonCard(height: 108),
+                  _BentoSkeletonCard(height: 96),
+                  _BentoSkeletonCard(height: 96, wide: true),
+                ]),
+              ),
+            )
           else if (_data != null) ...[
             _cards(_data!),
           ],
@@ -306,11 +293,10 @@ class _ProPerformanceBentoState extends State<ProPerformanceBento>
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: _surfaces[2].withValues(alpha: .12),
+                    color: _brand.withValues(alpha: .08),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Iconsax.wallet_3,
-                      color: Color(0xFFE06C0A), size: 21),
+                  child: const Icon(Iconsax.wallet_3, color: _brand, size: 21),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -335,7 +321,7 @@ class _ProPerformanceBentoState extends State<ProPerformanceBento>
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: _surfaces[2],
+                color: _brand,
                 borderRadius: BorderRadius.circular(22),
               ),
               child: Column(
@@ -641,6 +627,55 @@ class _PerformanceCard extends StatelessWidget {
       );
 }
 
+class _BentoSkeletonCard extends StatelessWidget {
+  const _BentoSkeletonCard({required this.height, this.wide = false});
+
+  final double height;
+  final bool wide;
+
+  static Widget _block(double width, double height, {double radius = 6}) =>
+      Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F8FA),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Shimmer.fromColors(
+        baseColor: const Color(0xFFDCE2EA),
+        highlightColor: const Color(0xFFF5F7FA),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _block(27, 27, radius: 8),
+                const SizedBox(width: 8),
+                _block(wide ? 100 : 65, 11),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _block(wide ? 115 : 84, 22),
+            const Spacer(),
+            _block(wide ? 145 : 92, 9),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class ColorBento extends StatelessWidget {
   const ColorBento({super.key, required this.color, required this.child});
 
@@ -649,44 +684,20 @@ class ColorBento extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(24);
-    Color tint(double amount) => Color.lerp(color, Colors.white, amount)!;
+    final radius = BorderRadius.circular(16);
 
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [tint(.12), color],
-        ),
+        color: color,
         borderRadius: radius,
-        border: Border.all(color: tint(.30)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: .25),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: Colors.white.withValues(alpha: .2)),
       ),
       child: ClipRRect(
         borderRadius: radius,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Stack(
-              children: [
-                const Positioned(
-                  right: -28,
-                  top: -28,
-                  child: CircleAvatar(
-                    radius: 52,
-                    backgroundColor: Color(0x14FFFFFF),
-                  ),
-                ),
-                Padding(padding: const EdgeInsets.all(9), child: child),
-              ],
-            ),
+            Padding(padding: const EdgeInsets.all(9), child: child),
           ],
         ),
       ),

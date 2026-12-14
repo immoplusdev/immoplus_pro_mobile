@@ -261,7 +261,11 @@ class _HomePageV2State extends State<HomePageV2>
   }
 
   Future<void> _openProStatus() async {
-    await context.pushNamed(ProStatusPage.name, extra: _reliabilityWarnings);
+    await context.pushNamed(
+      ProStatusPage.name,
+      extra: _reliabilityWarnings,
+      queryParameters: const {'tab': 'warnings'},
+    );
     if (mounted) await _refreshReliabilityWarnings();
   }
 

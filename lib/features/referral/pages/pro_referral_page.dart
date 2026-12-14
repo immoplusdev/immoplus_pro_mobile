@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:immoplus_pro/features/referral/logic/pro_referral_cubit.dart';
-import 'package:immoplus_pro/features/referral/pages/pro_referral_qualification_page.dart';
 import 'package:immoplus_pro/features/referral/pages/pro_referral_rewards_page.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -142,10 +142,6 @@ class _ProReferralView extends StatelessWidget {
                     _buildConditionsCard(),
                     const SizedBox(height: 18),
                     _buildTrackingCard(context, state),
-                    if (state.selfStatus?.isReferred == true) ...[
-                      const SizedBox(height: 12),
-                      _buildSelfStatusCard(context, state),
-                    ],
                   ],
                 ),
               ),
@@ -175,10 +171,14 @@ class _ProReferralView extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Iconsax.building_4,
-                  color: Colors.white,
-                  size: 21,
+                child: Center(
+                  child: SvgPicture.asset(
+                    'assets/svgs/gift.svg',
+                    width: 25,
+                    height: 25,
+                    colorFilter:
+                        const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -212,7 +212,8 @@ class _ProReferralView extends StatelessWidget {
     final code = state.codeModel?.code ?? '';
     final shareText = state.codeModel?.shareText ?? '';
     final isLoading = state.isLoading && code.isEmpty;
-    final hasError = state.status == ProReferralLoadStatus.error && code.isEmpty;
+    final hasError =
+        state.status == ProReferralLoadStatus.error && code.isEmpty;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -370,7 +371,7 @@ class _ProReferralView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Conditions de qualification',
+            'Conditions de récompense',
             style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w700,
@@ -417,8 +418,7 @@ class _ProReferralView extends StatelessWidget {
 
   Widget _buildTrackingCard(BuildContext context, ProReferralState state) {
     final pending = state.pendingCount;
-    final pendingLabel =
-        '$pending filleul${pending > 1 ? 's' : ''} en cours';
+    final pendingLabel = '$pending filleul${pending > 1 ? 's' : ''} en cours';
     final balanceLabel = '${_formatAmount(state.rewards.balance)} F';
     final cubit = context.read<ProReferralCubit>();
 
@@ -486,80 +486,6 @@ class _ProReferralView extends StatelessWidget {
                 Icons.chevron_right_rounded,
                 color: _kTitleColor,
                 size: 24,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSelfStatusCard(BuildContext context, ProReferralState state) {
-    final selfStatus = state.selfStatus!;
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ProReferralQualificationPage(
-                referral: selfStatus.toReferralItem(displayName: 'Mon compte pro'),
-                isSelfView: true,
-              ),
-            ),
-          );
-        },
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _kCardBorder),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: _kSoftBlue,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Iconsax.verify,
-                  color: _kBrandBlue,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Mon suivi de qualification',
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                        color: _kTitleColor,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Code parrain : ${selfStatus.code}',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: _kMutedColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: _kTitleColor,
-                size: 22,
               ),
             ],
           ),

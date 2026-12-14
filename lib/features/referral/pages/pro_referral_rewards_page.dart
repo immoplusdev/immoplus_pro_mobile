@@ -78,9 +78,7 @@ class _ProReferralRewardsPageState extends State<ProReferralRewardsPage> {
       case _RewardFilter.credited:
         return items.where((e) => e.isCredited).toList();
       case _RewardFilter.pending:
-        return items
-            .where((e) => !e.isCredited && !e.isReversed)
-            .toList();
+        return items.where((e) => !e.isCredited && !e.isReversed).toList();
       case _RewardFilter.reversed:
         return items.where((e) => e.isReversed).toList();
     }
@@ -395,10 +393,10 @@ class _ProReferralRewardsPageState extends State<ProReferralRewardsPage> {
           : 'Filleul qualifié';
     } else if (isReversed) {
       subtitle = "Réservation remboursée · conservé dans l'historique";
-    } else if (!item.steps.professionalAccountValidated) {
+    } else if (!item.steps.professionalAccountActive) {
       subtitle = dateText.isNotEmpty
-          ? 'Compte en cours de validation · $dateText'
-          : 'Compte en cours de validation';
+          ? 'Compte professionnel inactif · $dateText'
+          : 'Compte professionnel inactif';
     } else if (!item.steps.hasValidatedListing) {
       subtitle = dateText.isNotEmpty
           ? 'En attente d’un bien validé · $dateText'

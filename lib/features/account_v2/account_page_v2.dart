@@ -263,7 +263,7 @@ class _AccountPageV2State extends State<AccountPageV2>
               title: "Parrainage",
               children: [
                 _buildActionItem(
-                  iconData: Iconsax.gift,
+                  icon: 'assets/svgs/gift.svg',
                   title: "Parrainage pro",
                   onTap: () => context.pushNamed(ProReferralPage.name),
                   isLast: true,

@@ -412,12 +412,6 @@ class _ParticulierRegistrationState extends State<ParticulierRegistration> {
               validator: (String? value) =>
                   FormUtils.emailValidator(email: value),
             ),
-            ProReferralCodeField(
-              onValidatedCodeChanged: (code) {
-                _validatedReferralCode = code;
-              },
-              onContinueWithoutCode: _goNext,
-            ),
             const Gap(20),
           ],
         ),
@@ -457,12 +451,13 @@ class _ParticulierRegistrationState extends State<ParticulierRegistration> {
   }
 
   Widget _buildStep3() {
-    return Padding(
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          const Gap(32),
           Text(
             'CODE DE SÉCURITÉ',
             style: TextStyle(
@@ -502,6 +497,12 @@ class _ParticulierRegistrationState extends State<ParticulierRegistration> {
           //     },
           //   ),
           // ),
+          const Gap(32),
+          ProReferralCodeField(
+            onValidatedCodeChanged: (code) {
+              _validatedReferralCode = code;
+            },
+          ),
         ],
       ),
     );

@@ -216,34 +216,41 @@ class ProReferralRecognizedPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
 
-                      // Carte 3 étapes
+                      // Avantages du parrainage
                       Container(
-                        padding: const EdgeInsets.all(18),
+                        padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: _kSoftBlue,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: _kCardBorder),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Pour que votre parrain soit récompensé',
+                              'Vos avantages parrainage',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: _kTitleColor,
                               ),
                             ),
-                            const SizedBox(height: 14),
-                            _stepRow('1',
-                                'Faites valider votre compte professionnel'),
-                            const SizedBox(height: 12),
-                            _stepRow('2', 'Publiez au moins un bien validé'),
-                            const SizedBox(height: 12),
-                            _stepRow(
-                              '3',
-                              'Obtenez une première réservation payée et confirmée',
+                            const SizedBox(height: 10),
+                            const Text(
+                              '+50 % de visibilité sur vos annonces pour recevoir plus de demandes de réservation.',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                height: 1.4,
+                                color: Color(0xFF374151),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Des bonus de 1 000 à 5 000 F CFA pour chaque réservation payée et confirmée.',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                height: 1.4,
+                                color: Color(0xFF374151),
+                              ),
                             ),
                           ],
                         ),
@@ -280,42 +287,4 @@ class ProReferralRecognizedPage extends StatelessWidget {
     );
   }
 
-  Widget _stepRow(String number, String text) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 26,
-          height: 26,
-          decoration: const BoxDecoration(
-            color: _kSoftBlue,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            number,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: _kBrandBlue,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: Text(
-              text,
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.35,
-                color: Color(0xFF4B5563),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
