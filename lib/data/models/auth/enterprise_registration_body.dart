@@ -15,7 +15,8 @@ class EnterpriseRegistrationBody with _$EnterpriseRegistrationBody {
       String? numeroContribuable,
       String? typeEntreprise,
       String? token,
-      String? provider}) = _EnterpriseRegistrationBody;
+      String? provider,
+      @JsonKey(includeIfNull: false) String? referralCode}) = _EnterpriseRegistrationBody;
 
   factory EnterpriseRegistrationBody.fromJson(Map<String, dynamic> json) =>
       _$EnterpriseRegistrationBodyFromJson(json);

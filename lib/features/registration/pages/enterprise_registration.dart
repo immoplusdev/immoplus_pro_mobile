@@ -15,6 +15,7 @@ import 'package:immoplus_pro/data/models/auth/enterprise_registration_body.dart'
 import 'package:immoplus_pro/features/shared_widgets/cgu_checkbox.dart';
 import 'package:immoplus_pro/features/registration/models/data_router_registration.dart';
 import 'package:immoplus_pro/features/registration/widgets/document_upload_card.dart';
+import 'package:immoplus_pro/features/referral/widgets/pro_referral_code_field.dart';
 import 'package:immoplus_pro/features/shared_widgets/custom_loading_button.dart';
 import 'package:immoplus_pro/modules/files_uploader.dart/file_uploader_controller.dart';
 import 'package:immoplus_pro/utils/easy_loading_handler.dart';
@@ -61,6 +62,7 @@ class _EnterpriseRegistrationPageState
   final FocusNode _codeFocus = FocusNode();
 
   String? _codeError;
+  String? _validatedReferralCode;
 
   @override
   void initState() {
@@ -169,6 +171,7 @@ class _EnterpriseRegistrationPageState
       numeroContribuable: _formController.numeroContribuable!.text,
       token: widget.dataRouterRegistration.token,
       provider: widget.dataRouterRegistration.provider,
+      referralCode: _validatedReferralCode,
     );
 
     _registrationCubit.createEnterpriseAccount(
@@ -343,6 +346,12 @@ class _EnterpriseRegistrationPageState
               onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
               validator: (String? value) =>
                   FormUtils.emailValidator(email: value),
+            ),
+            ProReferralCodeField(
+              onValidatedCodeChanged: (code) {
+                _validatedReferralCode = code;
+              },
+              onContinueWithoutCode: _goNext,
             ),
             const Gap(20),
           ],

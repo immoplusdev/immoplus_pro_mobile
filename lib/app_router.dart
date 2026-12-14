@@ -29,6 +29,7 @@ import 'package:immoplus_pro/features/payments/payments_page_v2.dart';
 import 'package:immoplus_pro/features/payments/screen/withdraw_form_screen_v2.dart';
 import 'package:immoplus_pro/features/payments/screen/withdrawal_success_page.dart';
 import 'package:immoplus_pro/features/certification/pages/certification_page.dart';
+import 'package:immoplus_pro/features/referral/pages/pro_referral_page.dart';
 import 'package:immoplus_pro/features/create_estate_v2/create_estate_page_v2.dart';
 import 'package:immoplus_pro/features/residence_creation/pages/residence_creation_page.dart';
 import 'package:immoplus_pro/features/create_furniture_v2/create_furniture_page_v2.dart';
@@ -604,6 +605,11 @@ class AppRouter {
         path: RatingsHistoryPage.routePath(),
         name: RatingsHistoryPage.name,
         builder: (context, state) => const RatingsHistoryPage(),
+      ),
+      GoRoute(
+        path: ProReferralPage.routePath,
+        name: ProReferralPage.name,
+        builder: (context, state) => const ProReferralPage(),
       ),
 
       // ── Certification ──

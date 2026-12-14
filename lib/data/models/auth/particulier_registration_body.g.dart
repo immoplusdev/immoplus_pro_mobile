@@ -21,6 +21,7 @@ _$ParticulierRegistrationBodyImpl _$$ParticulierRegistrationBodyImplFromJson(
       pieceIdentiteVersoId: json['pieceIdentiteVersoId'] as String?,
       token: json['token'] as String?,
       provider: json['provider'] as String?,
+      referralCode: json['referralCode'] as String?,
     );
 
 Map<String, dynamic> _$$ParticulierRegistrationBodyImplToJson(
@@ -38,4 +39,5 @@ Map<String, dynamic> _$$ParticulierRegistrationBodyImplToJson(
       'pieceIdentiteVersoId': instance.pieceIdentiteVersoId,
       'token': instance.token,
       'provider': instance.provider,
+      if (instance.referralCode case final value?) 'referralCode': value,
     };

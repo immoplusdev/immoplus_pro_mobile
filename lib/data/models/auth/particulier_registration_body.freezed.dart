@@ -34,6 +34,8 @@ mixin _$ParticulierRegistrationBody {
   String? get pieceIdentiteVersoId => throw _privateConstructorUsedError;
   String? get token => throw _privateConstructorUsedError;
   String? get provider => throw _privateConstructorUsedError;
+  @JsonKey(includeIfNull: false)
+  String? get referralCode => throw _privateConstructorUsedError;
 
   /// Serializes this ParticulierRegistrationBody to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -65,7 +67,8 @@ abstract class $ParticulierRegistrationBodyCopyWith<$Res> {
       String? pieceIdentiteId,
       String? pieceIdentiteVersoId,
       String? token,
-      String? provider});
+      String? provider,
+      @JsonKey(includeIfNull: false) String? referralCode});
 }
 
 /// @nodoc
@@ -96,6 +99,7 @@ class _$ParticulierRegistrationBodyCopyWithImpl<$Res,
     Object? pieceIdentiteVersoId = freezed,
     Object? token = freezed,
     Object? provider = freezed,
+    Object? referralCode = freezed,
   }) {
     return _then(_value.copyWith(
       avatar: freezed == avatar
@@ -146,6 +150,10 @@ class _$ParticulierRegistrationBodyCopyWithImpl<$Res,
           ? _value.provider
           : provider // ignore: cast_nullable_to_non_nullable
               as String?,
+      referralCode: freezed == referralCode
+          ? _value.referralCode
+          : referralCode // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -171,7 +179,8 @@ abstract class _$$ParticulierRegistrationBodyImplCopyWith<$Res>
       String? pieceIdentiteId,
       String? pieceIdentiteVersoId,
       String? token,
-      String? provider});
+      String? provider,
+      @JsonKey(includeIfNull: false) String? referralCode});
 }
 
 /// @nodoc
@@ -201,6 +210,7 @@ class __$$ParticulierRegistrationBodyImplCopyWithImpl<$Res>
     Object? pieceIdentiteVersoId = freezed,
     Object? token = freezed,
     Object? provider = freezed,
+    Object? referralCode = freezed,
   }) {
     return _then(_$ParticulierRegistrationBodyImpl(
       avatar: freezed == avatar
@@ -251,6 +261,10 @@ class __$$ParticulierRegistrationBodyImplCopyWithImpl<$Res>
           ? _value.provider
           : provider // ignore: cast_nullable_to_non_nullable
               as String?,
+      referralCode: freezed == referralCode
+          ? _value.referralCode
+          : referralCode // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -271,7 +285,8 @@ class _$ParticulierRegistrationBodyImpl
       this.pieceIdentiteId,
       this.pieceIdentiteVersoId,
       this.token,
-      this.provider});
+      this.provider,
+      @JsonKey(includeIfNull: false) this.referralCode});
 
   factory _$ParticulierRegistrationBodyImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -302,10 +317,13 @@ class _$ParticulierRegistrationBodyImpl
   final String? token;
   @override
   final String? provider;
+  @override
+  @JsonKey(includeIfNull: false)
+  final String? referralCode;
 
   @override
   String toString() {
-    return 'ParticulierRegistrationBody(avatar: $avatar, firstName: $firstName, lastName: $lastName, email: $email, phoneNumber: $phoneNumber, password: $password, activite: $activite, photoIdentiteId: $photoIdentiteId, pieceIdentiteId: $pieceIdentiteId, pieceIdentiteVersoId: $pieceIdentiteVersoId, token: $token, provider: $provider)';
+    return 'ParticulierRegistrationBody(avatar: $avatar, firstName: $firstName, lastName: $lastName, email: $email, phoneNumber: $phoneNumber, password: $password, activite: $activite, photoIdentiteId: $photoIdentiteId, pieceIdentiteId: $pieceIdentiteId, pieceIdentiteVersoId: $pieceIdentiteVersoId, token: $token, provider: $provider, referralCode: $referralCode)';
   }
 
   @override
@@ -333,7 +351,9 @@ class _$ParticulierRegistrationBodyImpl
                 other.pieceIdentiteVersoId == pieceIdentiteVersoId) &&
             (identical(other.token, token) || other.token == token) &&
             (identical(other.provider, provider) ||
-                other.provider == provider));
+                other.provider == provider) &&
+            (identical(other.referralCode, referralCode) ||
+                other.referralCode == referralCode));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -351,7 +371,8 @@ class _$ParticulierRegistrationBodyImpl
       pieceIdentiteId,
       pieceIdentiteVersoId,
       token,
-      provider);
+      provider,
+      referralCode);
 
   /// Create a copy of ParticulierRegistrationBody
   /// with the given fields replaced by the non-null parameter values.
@@ -373,18 +394,20 @@ class _$ParticulierRegistrationBodyImpl
 abstract class _ParticulierRegistrationBody
     implements ParticulierRegistrationBody {
   factory _ParticulierRegistrationBody(
-      {final String? avatar,
-      final String? firstName,
-      final String? lastName,
-      final String? email,
-      final String? phoneNumber,
-      final String? password,
-      final String? activite,
-      final String? photoIdentiteId,
-      final String? pieceIdentiteId,
-      final String? pieceIdentiteVersoId,
-      final String? token,
-      final String? provider}) = _$ParticulierRegistrationBodyImpl;
+          {final String? avatar,
+          final String? firstName,
+          final String? lastName,
+          final String? email,
+          final String? phoneNumber,
+          final String? password,
+          final String? activite,
+          final String? photoIdentiteId,
+          final String? pieceIdentiteId,
+          final String? pieceIdentiteVersoId,
+          final String? token,
+          final String? provider,
+          @JsonKey(includeIfNull: false) final String? referralCode}) =
+      _$ParticulierRegistrationBodyImpl;
 
   factory _ParticulierRegistrationBody.fromJson(Map<String, dynamic> json) =
       _$ParticulierRegistrationBodyImpl.fromJson;
@@ -413,6 +436,9 @@ abstract class _ParticulierRegistrationBody
   String? get token;
   @override
   String? get provider;
+  @override
+  @JsonKey(includeIfNull: false)
+  String? get referralCode;
 
   /// Create a copy of ParticulierRegistrationBody
   /// with the given fields replaced by the non-null parameter values.

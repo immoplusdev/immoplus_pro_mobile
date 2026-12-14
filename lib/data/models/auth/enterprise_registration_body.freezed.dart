@@ -31,6 +31,8 @@ mixin _$EnterpriseRegistrationBody {
   String? get typeEntreprise => throw _privateConstructorUsedError;
   String? get token => throw _privateConstructorUsedError;
   String? get provider => throw _privateConstructorUsedError;
+  @JsonKey(includeIfNull: false)
+  String? get referralCode => throw _privateConstructorUsedError;
 
   /// Serializes this EnterpriseRegistrationBody to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -59,7 +61,8 @@ abstract class $EnterpriseRegistrationBodyCopyWith<$Res> {
       String? numeroContribuable,
       String? typeEntreprise,
       String? token,
-      String? provider});
+      String? provider,
+      @JsonKey(includeIfNull: false) String? referralCode});
 }
 
 /// @nodoc
@@ -88,6 +91,7 @@ class _$EnterpriseRegistrationBodyCopyWithImpl<$Res,
     Object? typeEntreprise = freezed,
     Object? token = freezed,
     Object? provider = freezed,
+    Object? referralCode = freezed,
   }) {
     return _then(_value.copyWith(
       email: freezed == email
@@ -130,6 +134,10 @@ class _$EnterpriseRegistrationBodyCopyWithImpl<$Res,
           ? _value.provider
           : provider // ignore: cast_nullable_to_non_nullable
               as String?,
+      referralCode: freezed == referralCode
+          ? _value.referralCode
+          : referralCode // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -153,7 +161,8 @@ abstract class _$$EnterpriseRegistrationBodyImplCopyWith<$Res>
       String? numeroContribuable,
       String? typeEntreprise,
       String? token,
-      String? provider});
+      String? provider,
+      @JsonKey(includeIfNull: false) String? referralCode});
 }
 
 /// @nodoc
@@ -181,6 +190,7 @@ class __$$EnterpriseRegistrationBodyImplCopyWithImpl<$Res>
     Object? typeEntreprise = freezed,
     Object? token = freezed,
     Object? provider = freezed,
+    Object? referralCode = freezed,
   }) {
     return _then(_$EnterpriseRegistrationBodyImpl(
       email: freezed == email
@@ -223,6 +233,10 @@ class __$$EnterpriseRegistrationBodyImplCopyWithImpl<$Res>
           ? _value.provider
           : provider // ignore: cast_nullable_to_non_nullable
               as String?,
+      referralCode: freezed == referralCode
+          ? _value.referralCode
+          : referralCode // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -240,7 +254,8 @@ class _$EnterpriseRegistrationBodyImpl implements _EnterpriseRegistrationBody {
       this.numeroContribuable,
       this.typeEntreprise,
       this.token,
-      this.provider});
+      this.provider,
+      @JsonKey(includeIfNull: false) this.referralCode});
 
   factory _$EnterpriseRegistrationBodyImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -266,10 +281,13 @@ class _$EnterpriseRegistrationBodyImpl implements _EnterpriseRegistrationBody {
   final String? token;
   @override
   final String? provider;
+  @override
+  @JsonKey(includeIfNull: false)
+  final String? referralCode;
 
   @override
   String toString() {
-    return 'EnterpriseRegistrationBody(email: $email, phoneNumber: $phoneNumber, password: $password, nomEntreprise: $nomEntreprise, emailEntreprise: $emailEntreprise, registreCommerceId: $registreCommerceId, numeroContribuable: $numeroContribuable, typeEntreprise: $typeEntreprise, token: $token, provider: $provider)';
+    return 'EnterpriseRegistrationBody(email: $email, phoneNumber: $phoneNumber, password: $password, nomEntreprise: $nomEntreprise, emailEntreprise: $emailEntreprise, registreCommerceId: $registreCommerceId, numeroContribuable: $numeroContribuable, typeEntreprise: $typeEntreprise, token: $token, provider: $provider, referralCode: $referralCode)';
   }
 
   @override
@@ -294,7 +312,9 @@ class _$EnterpriseRegistrationBodyImpl implements _EnterpriseRegistrationBody {
                 other.typeEntreprise == typeEntreprise) &&
             (identical(other.token, token) || other.token == token) &&
             (identical(other.provider, provider) ||
-                other.provider == provider));
+                other.provider == provider) &&
+            (identical(other.referralCode, referralCode) ||
+                other.referralCode == referralCode));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -310,7 +330,8 @@ class _$EnterpriseRegistrationBodyImpl implements _EnterpriseRegistrationBody {
       numeroContribuable,
       typeEntreprise,
       token,
-      provider);
+      provider,
+      referralCode);
 
   /// Create a copy of EnterpriseRegistrationBody
   /// with the given fields replaced by the non-null parameter values.
@@ -332,16 +353,18 @@ class _$EnterpriseRegistrationBodyImpl implements _EnterpriseRegistrationBody {
 abstract class _EnterpriseRegistrationBody
     implements EnterpriseRegistrationBody {
   factory _EnterpriseRegistrationBody(
-      {final String? email,
-      final String? phoneNumber,
-      final String? password,
-      final String? nomEntreprise,
-      final String? emailEntreprise,
-      final String? registreCommerceId,
-      final String? numeroContribuable,
-      final String? typeEntreprise,
-      final String? token,
-      final String? provider}) = _$EnterpriseRegistrationBodyImpl;
+          {final String? email,
+          final String? phoneNumber,
+          final String? password,
+          final String? nomEntreprise,
+          final String? emailEntreprise,
+          final String? registreCommerceId,
+          final String? numeroContribuable,
+          final String? typeEntreprise,
+          final String? token,
+          final String? provider,
+          @JsonKey(includeIfNull: false) final String? referralCode}) =
+      _$EnterpriseRegistrationBodyImpl;
 
   factory _EnterpriseRegistrationBody.fromJson(Map<String, dynamic> json) =
       _$EnterpriseRegistrationBodyImpl.fromJson;
@@ -366,6 +389,9 @@ abstract class _EnterpriseRegistrationBody
   String? get token;
   @override
   String? get provider;
+  @override
+  @JsonKey(includeIfNull: false)
+  String? get referralCode;
 
   /// Create a copy of EnterpriseRegistrationBody
   /// with the given fields replaced by the non-null parameter values.
