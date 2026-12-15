@@ -18,7 +18,8 @@ class ParticulierRegistrationBody with _$ParticulierRegistrationBody {
       String? pieceIdentiteId,
       String? pieceIdentiteVersoId,
       String? token,
-      String? provider}) = _ParticulierRegistrationBody;
+      String? provider,
+      @JsonKey(includeIfNull: false) String? referralCode}) = _ParticulierRegistrationBody;
 
   factory ParticulierRegistrationBody.fromJson(Map<String, dynamic> json) =>
       _$ParticulierRegistrationBodyFromJson(json);

@@ -16,6 +16,7 @@ import 'package:immoplus_pro/features/shared_widgets/cgu_checkbox.dart';
 import 'package:immoplus_pro/features/registration/models/data_router_registration.dart';
 import 'package:immoplus_pro/features/registration/widgets/document_upload_card.dart';
 import 'package:immoplus_pro/features/registration/widgets/identity_photo_picker.dart';
+import 'package:immoplus_pro/features/referral/widgets/pro_referral_code_field.dart';
 import 'package:immoplus_pro/features/shared_widgets/custom_loading_button.dart';
 import 'package:immoplus_pro/modules/files_uploader.dart/file_uploader_controller.dart';
 import 'package:immoplus_pro/utils/easy_loading_handler.dart';
@@ -64,6 +65,7 @@ class _ParticulierRegistrationState extends State<ParticulierRegistration> {
   final FocusNode _codeFocus = FocusNode();
 
   String? _codeError;
+  String? _validatedReferralCode;
   // String? _codeConfirmError; // confirmation du code désactivée
 
   @override
@@ -199,6 +201,7 @@ class _ParticulierRegistrationState extends State<ParticulierRegistration> {
       activite: _formController.activity!.text,
       token: widget.dataRouterRegistration.token,
       provider: widget.dataRouterRegistration.provider,
+      referralCode: _validatedReferralCode,
     );
 
     _registrationCubit.createParticulierAccount(
@@ -448,12 +451,13 @@ class _ParticulierRegistrationState extends State<ParticulierRegistration> {
   }
 
   Widget _buildStep3() {
-    return Padding(
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          const Gap(32),
           Text(
             'CODE DE SÉCURITÉ',
             style: TextStyle(
@@ -493,6 +497,12 @@ class _ParticulierRegistrationState extends State<ParticulierRegistration> {
           //     },
           //   ),
           // ),
+          const Gap(32),
+          ProReferralCodeField(
+            onValidatedCodeChanged: (code) {
+              _validatedReferralCode = code;
+            },
+          ),
         ],
       ),
     );

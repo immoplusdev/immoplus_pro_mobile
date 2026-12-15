@@ -67,6 +67,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i521.BiometryService>(() => _i521.BiometryService());
     gh.factory<_i922.CertificationCubit>(() => _i922.CertificationCubit());
     gh.singleton<_i165.SessionManager>(() => _i165.SessionManager());
+    gh.lazySingleton<_i806.EasyLoadingHandler>(
+        () => _i806.EasyLoadingHandler());
     gh.lazySingleton<_i472.NotificationProvider>(
         () => notificationModule.notificationProvider);
     gh.lazySingleton<_i185.MessagingSocketService>(
@@ -80,8 +82,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i215.RemoteConfigService());
     gh.lazySingleton<_i991.PushInstallationService>(
         () => _i991.PushInstallationService());
-    gh.lazySingleton<_i806.EasyLoadingHandler>(
-        () => _i806.EasyLoadingHandler());
     gh.lazySingleton<_i1047.AnalyticsService>(
         () => _i1047.FirebaseAnalyticsService());
     gh.lazySingleton<_i362.ErrorPresenter>(() => _i594.UiErrorPresenter());

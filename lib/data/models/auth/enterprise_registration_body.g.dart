@@ -19,6 +19,7 @@ _$EnterpriseRegistrationBodyImpl _$$EnterpriseRegistrationBodyImplFromJson(
       typeEntreprise: json['typeEntreprise'] as String?,
       token: json['token'] as String?,
       provider: json['provider'] as String?,
+      referralCode: json['referralCode'] as String?,
     );
 
 Map<String, dynamic> _$$EnterpriseRegistrationBodyImplToJson(
@@ -34,4 +35,5 @@ Map<String, dynamic> _$$EnterpriseRegistrationBodyImplToJson(
       'typeEntreprise': instance.typeEntreprise,
       'token': instance.token,
       'provider': instance.provider,
+      if (instance.referralCode case final value?) 'referralCode': value,
     };

@@ -27,6 +27,7 @@ import 'package:immoplus_pro/features/certification/repositories/certification_r
 import 'package:immoplus_pro/features/home_page/pages/general_condition_page.dart';
 import 'package:immoplus_pro/features/contact_change/view/change_credentials_page.dart';
 import 'package:immoplus_pro/features/ratings/pages/ratings_history_page.dart';
+import 'package:immoplus_pro/features/referral/pages/pro_referral_page.dart';
 import 'package:immoplus_pro/gen/assets.gen.dart';
 import 'package:immoplus_pro/utils/easy_loading_handler.dart';
 import 'package:immoplus_pro/utils/session_manager.dart';
@@ -252,6 +253,21 @@ class _AccountPageV2State extends State<AccountPageV2>
               title: "Certification",
               children: [
                 _buildCertificationTile(),
+              ],
+            ),
+
+            const Gap(25),
+
+            // SECTION : Parrainage
+            _buildSection(
+              title: "Parrainage",
+              children: [
+                _buildActionItem(
+                  icon: 'assets/svgs/gift.svg',
+                  title: "Parrainage pro",
+                  onTap: () => context.pushNamed(ProReferralPage.name),
+                  isLast: true,
+                ),
               ],
             ),
 

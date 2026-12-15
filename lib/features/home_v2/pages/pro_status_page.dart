@@ -14,12 +14,17 @@ import 'package:immoplus_pro/features/owner_stats/presentation/pages/owner_stats
 import 'package:immoplus_pro/features/residence_detail/residence_details_page_v2.dart';
 
 class ProStatusPage extends StatefulWidget {
-  const ProStatusPage({super.key, this.initialWarnings = const []});
+  const ProStatusPage({
+    super.key,
+    this.initialWarnings = const [],
+    this.initialTabIndex = 1,
+  });
 
   static const name = 'PRO_STATUS';
   static const routePath = '/pro-status';
 
   final List<ReliabilityWarning> initialWarnings;
+  final int initialTabIndex;
 
   @override
   State<ProStatusPage> createState() => _ProStatusPageState();
@@ -37,8 +42,11 @@ class _ProStatusPageState extends State<ProStatusPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this)
-      ..addListener(_onTabChanged);
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: widget.initialTabIndex.clamp(0, 2).toInt(),
+    )..addListener(_onTabChanged);
     _warnings = widget.initialWarnings;
     _loadWarnings();
   }
@@ -145,8 +153,7 @@ class _ProStatusPageState extends State<ProStatusPage>
                 children: [
                   _buildTabChip('Certification', 0),
                   _buildTabChip('Avertissements', 1,
-                      count: _snapshot?.currentWarnings.length ??
-                          _warnings.length),
+                      count: _currentWarnings.length),
                   _buildTabChip('Statistiques', 2),
                 ],
               ),
@@ -232,22 +239,16 @@ class _ProStatusPageState extends State<ProStatusPage>
       onRefresh: _loadWarnings,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           if (_snapshot != null) ...[
             _buildScore(_snapshot!),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
           ],
-          if (_warnings.isEmpty) ...[
+          if (_currentWarnings.isEmpty) ...[
             _buildEmptyWarnings(),
-            const SizedBox(height: 12),
           ] else ...[
-            Text('Événements',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    )),
-            const SizedBox(height: 12),
-            for (final warning in _warnings) ...[
+            for (final warning in _currentWarnings) ...[
               ReliabilityWarningCard(
                 warning: warning,
                 onContest: _contestIncident,
@@ -255,150 +256,101 @@ class _ProStatusPageState extends State<ProStatusPage>
                     ResidenceDetailsPageV2.name,
                     pathParameters: {'id': id}),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
             ],
           ],
-          if (_snapshot != null) _buildRecovery(_snapshot!),
+          if (_historyWarnings.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            _buildHistory(),
+          ],
+          if (_snapshot?.recoveryActions.isNotEmpty == true) ...[
+            const SizedBox(height: 8),
+            _buildRecovery(_snapshot!),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildEmptyWarnings() {
-    return Column(children: [
-      const SizedBox(height: 22),
-      Container(
-        width: 72,
-        height: 72,
-        decoration: BoxDecoration(
-          color: AppColors.primaryLite,
-          shape: BoxShape.circle,
+  List<ReliabilityWarning> get _currentWarnings =>
+      _warnings.where((warning) => warning.needsAttention).toList();
+
+  List<ReliabilityWarning> get _historyWarnings => _warnings
+      .where((warning) => !_currentWarnings.contains(warning))
+      .toList();
+
+  Widget _buildHistory() => Card(
+        margin: EdgeInsets.zero,
+        elevation: 0,
+        color: const Color(0xFFF7F8FA),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          title: Text('Historique · ${_historyWarnings.length}',
+              style:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          children: [
+            for (final warning in _historyWarnings) ...[
+              ReliabilityWarningCard(
+                warning: warning,
+                onContest: _contestIncident,
+                onViewResidence: (id) => context.pushNamed(
+                  ResidenceDetailsPageV2.name,
+                  pathParameters: {'id': id},
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ],
         ),
-        child: Icon(Iconsax.shield_tick, size: 36, color: AppColors.primary),
+      );
+
+  Widget _buildEmptyWarnings() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE6E8EC)),
       ),
-      const SizedBox(height: 16),
-      Text('Aucun avertissement',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary)),
-      const SizedBox(height: 7),
-      const Text(
-          'Votre activité ne présente aucun point à vérifier. En cas de perte de points, voici comment améliorer votre score.',
-          textAlign: TextAlign.center,
-          style:
-              TextStyle(fontSize: 13, height: 1.45, color: Color(0xFF667085))),
-    ]);
+      child: const Row(children: [
+        Icon(Iconsax.shield_tick, color: Color(0xFF27835B)),
+        SizedBox(width: 12),
+        Expanded(
+          child: Text('Tout est en règle',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        ),
+      ]),
+    );
   }
 
-  Widget _buildRecovery(ProReliabilitySnapshot snapshot) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (_warnings.isNotEmpty) ...[
-        Text('Améliorer mon score',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary)),
-        const SizedBox(height: 7),
-        const Text(
-          'Voici les actions qui peuvent vous aider à regagner des points.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF667085)),
-        ),
-      ],
-      if (snapshot.recoveryActions.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        Text('Jusqu’à +${snapshot.pointsPerCycle} points par cycle',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.successDark)),
-        const SizedBox(height: 18),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(18),
-            border:
-                Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: List.generate(snapshot.recoveryActions.length, (index) {
-              final action = snapshot.recoveryActions[index];
-              return Column(children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: action.done
-                              ? AppColors.primary
-                              : Colors.transparent,
-                          border: Border.all(
-                            color: action.done
-                                ? AppColors.primary
-                                : Colors.grey.shade300,
-                            width: 2,
-                          ),
-                        ),
-                        child: action.done
-                            ? const Icon(Iconsax.tick_circle,
-                                size: 17, color: Colors.white)
-                            : null,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(action.label,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: action.done
-                                  ? Colors.black87
-                                  : Colors.grey.shade600,
-                              fontWeight: action.done
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            )),
-                      ),
-                    ],
-                  ),
+  Widget _buildRecovery(ProReliabilitySnapshot snapshot) => Card(
+        margin: EdgeInsets.zero,
+        elevation: 0,
+        color: const Color(0xFFF7F8FA),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+          title: const Text('Actions pour récupérer des points',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          subtitle: Text('+${snapshot.pointsPerCycle} pts / cycle'),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          children: [
+            for (final action in snapshot.recoveryActions)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  action.done ? Iconsax.tick_circle : Iconsax.record_circle,
+                  color: action.done ? AppColors.success : AppColors.primary,
+                  size: 19,
                 ),
-                if (index != snapshot.recoveryActions.length - 1)
-                  Divider(
-                    height: 1,
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                  ),
-              ]);
-            }),
-          ),
+                title: Text(action.label, style: const TextStyle(fontSize: 13)),
+              ),
+          ],
         ),
-      ],
-      const SizedBox(height: 16),
-      Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.current.warningLight,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Iconsax.info_circle, size: 20, color: AppColors.warningDark),
-          const SizedBox(width: 10),
-          const Expanded(
-              child: Text(
-            'Une perte importante de points peut réduire la visibilité de vos résidences, puis suspendre votre compte des recherches.',
-            style:
-                TextStyle(fontSize: 12, height: 1.45, color: Color(0xFF59350E)),
-          )),
-        ]),
-      ),
-    ]);
-  }
+      );
 
   Widget _buildScore(ProReliabilitySnapshot snapshot) {
     final maxPoints = snapshot.maxPoints > 0 ? snapshot.maxPoints : 100;
@@ -411,63 +363,53 @@ class _ProStatusPageState extends State<ProStatusPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Score d’avertissement',
-            style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black)),
-        const SizedBox(height: 12),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.1)),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE6E8EC)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(children: [
+                const Expanded(
+                  child: Text('Fiabilité',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: levelColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(snapshot.levelLabel,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: levelColor)),
+                ),
+              ]),
+              const SizedBox(height: 12),
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text('${snapshot.points}',
                     style: TextStyle(
-                        fontSize: 40,
+                        fontSize: 34,
                         fontWeight: FontWeight.w800,
                         color: AppColors.primary,
                         height: 1)),
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 6, left: 4),
-                  child: Text('/$maxPoints',
+                  padding: const EdgeInsets.only(bottom: 4, left: 5),
+                  child: Text('/$maxPoints pts',
                       style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Colors.grey.shade500)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: levelColor.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Iconsax.shield_tick, size: 14, color: levelColor),
-                        const SizedBox(width: 5),
-                        Flexible(
-                          child: Text(snapshot.levelLabel,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: levelColor)),
-                        ),
-                      ]),
-                    ),
-                  ),
                 ),
               ]),
               const SizedBox(height: 16),
@@ -479,18 +421,13 @@ class _ProStatusPageState extends State<ProStatusPage>
                   borderRadius: BorderRadius.circular(20),
                   child: LinearProgressIndicator(
                     value: value,
-                    minHeight: 12,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+                    minHeight: 6,
+                    backgroundColor: const Color(0xFFE9EDF3),
                     valueColor:
                         AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 ),
               ),
-              if (!snapshot.active || !snapshot.enforced) ...[
-                const SizedBox(height: 12),
-                const Text('Programme en observation',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF667085))),
-              ],
             ],
           ),
         ),
